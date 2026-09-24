@@ -1170,8 +1170,8 @@ export default function LandingPageEstabelecimentos() {
             alt="Óleo Circular"
             className="
               h-12
-              sm:h-14
-              md:h-16
+              sm:h-13
+              md:h-17
               w-auto
               drop-shadow-md
               bg-white/95

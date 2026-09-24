@@ -9,7 +9,7 @@ export const Footer: React.FC = () => {
           <img 
             src="/assets/logo-horizontal.svg" 
             alt="Logo do Óleo Circular" 
-            className="h-7 w-auto object-contain" 
+            className="h-12 w-auto object-contain" 
           />
         </div>
 

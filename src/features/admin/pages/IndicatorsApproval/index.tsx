@@ -1515,9 +1515,9 @@ export function ParceirosIndicadores() {
       const dados = await adminIndicadorService.listar();
       setIndicadores(Array.isArray(dados) ? dados : []);
     } catch (error) {
-      console.error("Erro ao carregar parceiros indicadores:", error);
+      console.error("Erro ao carregar organizações parceiras:", error);
       setIndicadores([]);
-      addToast("Erro ao carregar parceiros indicadores.", "error");
+      addToast("Erro ao carregar organizações parceiras.", "error");
     } finally {
       setLoading(false);
     }
@@ -1931,7 +1931,7 @@ export function ParceirosIndicadores() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-green-primary mt-2 sm:mt-5 mb-1">
-              Parceiros Indicadores
+              Organizações Parceiras
             </h1>
             <p className="text-sm sm:text-base text-white-500">
               Gerencie os parceiros responsáveis pela indicação de novos
@@ -2070,7 +2070,7 @@ export function ParceirosIndicadores() {
               {loading ? (
                 <tr>
                   <td colSpan={8} className="p-8 text-center text-white-500">
-                    Carregando parceiros indicadores...
+                    Carregando organizações parceiras...
                   </td>
                 </tr>
               ) : indicadoresPaginados.length === 0 ? (

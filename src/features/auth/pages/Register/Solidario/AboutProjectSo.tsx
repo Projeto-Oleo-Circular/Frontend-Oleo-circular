@@ -214,7 +214,7 @@ function AboutProjectSo({
     useState<string>("");
 
   /**
-   * Carrega os parceiros indicadores.
+   * Carrega os organizações parceiras.
    */
   useEffect(() => {
     const carregarParceiros = async () => {
@@ -241,7 +241,7 @@ function AboutProjectSo({
         setOpcoesParceiros(parceirosFormatados);
       } catch (error) {
         console.error(
-          "Erro ao carregar parceiros indicadores:",
+          "Erro ao carregar organizações parceiras:",
           error
         );
 
@@ -770,7 +770,7 @@ function AboutProjectSo({
                               border-white-200
                             "
                           >
-                            PARCEIROS INDICADORES
+                            ORGANIZAÇÕES PARCEIRAS
                           </div>
 
                           {parceirosFiltrados.map(

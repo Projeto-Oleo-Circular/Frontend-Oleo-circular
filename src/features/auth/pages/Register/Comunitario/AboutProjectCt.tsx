@@ -221,7 +221,7 @@ function AboutProjectCt({
     useState<string>("");
 
   /**
-   * Carrega os parceiros indicadores.
+   * Carrega os organizações parceiras.
    */
   useEffect(() => {
     const carregarParceiros = async () => {
@@ -242,13 +242,13 @@ function AboutProjectCt({
             tipo: "PARCEIRO",
             parceiroId: Number(parceiro.id),
             descricao:
-              "Parceiro indicador do Óleo Circular",
+              "Organização parceira do Óleo Circular",
           }));
 
         setOpcoesParceiros(parceirosFormatados);
       } catch (error) {
         console.error(
-          "Erro ao carregar parceiros indicadores:",
+          "Erro ao carregar organizações parceiras:",
           error
         );
 
@@ -777,7 +777,7 @@ function AboutProjectCt({
                               border-white-200
                             "
                           >
-                            PARCEIROS INDICADORES
+                            ORGANIZAÇÕES PARCEIRAS
                           </div>
 
                           {parceirosFiltrados.map(

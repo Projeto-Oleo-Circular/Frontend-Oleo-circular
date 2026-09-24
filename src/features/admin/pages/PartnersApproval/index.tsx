@@ -221,7 +221,7 @@ export function PartnersApproval() {
         const lista = await authService.listarParceirosIndicadores();
         setIndicadores(lista);
       } catch (error) {
-        console.error("Erro ao carregar parceiros indicadores:", error);
+        console.error("Erro ao carregar organizações parceiras:", error);
       }
     }
     carregarIndicadores();
