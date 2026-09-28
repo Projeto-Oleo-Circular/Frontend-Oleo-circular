@@ -248,7 +248,7 @@ export function Requests() {
         const lista = await authService.listarParceirosIndicadores();
         setIndicadores(lista);
       } catch (error) {
-        console.error("Erro ao carregar parceiros indicadores:", error);
+        console.error("Erro ao carregar Parceiros e Organizações:", error);
       }
     }
     carregarIndicadores();
@@ -793,12 +793,12 @@ export function Requests() {
 
                   {/* FOOTER CANCELAR */}
                   <div className="pt-4 mt-4 border-t border-white-100">
-                    <Button 
+                    <Button
                         type="button"
-                        variant="danger" 
-                        size="sm" 
-                        onClick={fecharModalCriar} 
-                        disabled={salvando} 
+                        variant="danger"
+                        size="sm"
+                        onClick={fecharModalCriar}
+                        disabled={salvando}
                         fullWidth
                     >
                         Cancelar
@@ -874,12 +874,12 @@ export function Requests() {
 
                   {/* FOOTER CANCELAR */}
                   <div className="pt-4 border-t border-white-100">
-                    <Button 
+                    <Button
                       type="button"
-                      variant="danger" 
-                      size="sm" 
-                      onClick={fecharModalCriar} 
-                      disabled={salvando} 
+                      variant="danger"
+                      size="sm"
+                      onClick={fecharModalCriar}
+                      disabled={salvando}
                       fullWidth
                     >
                       Cancelar
@@ -958,12 +958,12 @@ export function Requests() {
                       </label>
 
                       <div className="flex gap-3 pt-2">
-                        <Button 
+                        <Button
                           type="button"
-                          variant="danger" 
-                          size="sm" 
-                          onClick={fecharModalCriar} 
-                          disabled={salvando} 
+                          variant="danger"
+                          size="sm"
+                          onClick={fecharModalCriar}
+                          disabled={salvando}
                           fullWidth
                         >
                           Cancelar
@@ -997,7 +997,7 @@ export function Requests() {
                       </Button>
 
                       <div className="pt-4 mt-4 border-t border-white-100">
-                        <Button 
+                        <Button
                           type="button"
                           variant="danger"
                           size="sm"

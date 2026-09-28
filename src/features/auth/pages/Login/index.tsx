@@ -56,7 +56,7 @@ function Login() {
       navigate('/home')
     } catch (err: any) {
       console.error('Erro no login:', err)
-      
+
       if (err.response?.status === 401) {
         const message = err.response?.data?.message || ''
 
@@ -81,19 +81,19 @@ function Login() {
 
       <div className="flex flex-1 overflow-hidden">
         <aside className="hidden md:flex md:w-1/2 bg-[#1b6b3b] relative overflow-hidden">
-          <img 
-            src="/assets/imagem-lateral-parceiro.png" 
-            alt="Projeto Óleo Circular" 
-            className="absolute bottom-0 left-0 w-auto h-full max-h-full object-contain object-left-bottom" 
+          <img
+            src="/assets/imagem-lateral-parceiro.png"
+            alt="Projeto Óleo Circular"
+            className="absolute bottom-0 left-0 w-auto h-full max-h-full object-contain object-left-bottom"
           />
         </aside>
 
         <main className="flex flex-col items-center w-full md:w-1/2 px-5 sm:px-8 md:px-12 bg-background overflow-y-auto">
           <div className="flex flex-col items-center w-full max-w-sm mt-8 sm:mt-10 md:mt-12 mb-4 sm:mb-6 md:mb-8">
-            <img 
-              src="/assets/logo-horizontal.svg" 
-              alt="Logo Óleo Circular" 
-              className="h-24 sm:h-28 md:h-32 w-auto" 
+            <img
+              src="/assets/logo-horizontal.svg"
+              alt="Logo Óleo Circular"
+              className="h-24 sm:h-28 md:h-32 w-auto"
             />
             <p className="text-xs sm:text-sm text-black-100 font-medium mt-2 text-center px-2">
               Plataforma de Coleta Solidária
@@ -158,7 +158,7 @@ function Login() {
                 onClick={() => navigate('/register')}
                 disabled={loading}
               >
-                Criar conta
+                Seja Parceiro
               </button>
             </p>
           </form>

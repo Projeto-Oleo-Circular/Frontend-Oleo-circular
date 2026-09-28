@@ -14,17 +14,17 @@ interface Props {
     initialData?: any;
 }
 
-function VolumeSo({ 
-    onNext, 
-    onBack, 
-    step, 
-    totalSteps, 
+function VolumeSo({
+    onNext,
+    onBack,
+    step,
+    totalSteps,
     userName = 'Usuário',
     onDataChange,
     initialData = {}
 }: Props) {
     const [volume, setVolume] = useState<number>(initialData.capacidadeBombona || 0);
-    
+
     const volumeMarks = [
         { value: 0, label: '0'},
         { value: 20, label: '20 L'},
@@ -48,14 +48,14 @@ function VolumeSo({
 
     return (
         <div className="flex flex-col h-screen">
-            <HeaderCadastro title="Criar Conta" onBack={onBack} />
+            <HeaderCadastro title="Seja Parceiro" onBack={onBack} />
 
             <div className="flex flex-1 overflow-hidden">
                 <aside className="hidden md:flex md:w-1/2 bg-[#1b6b3b] relative overflow-hidden">
-                    <img 
-                        src="/assets/imagem-lateral-parceiro.png" 
-                        alt="Projeto Óleo Circular" 
-                        className="absolute bottom-0 left-0 w-auto h-full max-h-full object-contain object-left-bottom" 
+                    <img
+                        src="/assets/imagem-lateral-parceiro.png"
+                        alt="Projeto Óleo Circular"
+                        className="absolute bottom-0 left-0 w-auto h-full max-h-full object-contain object-left-bottom"
                     />
                 </aside>
 
@@ -68,7 +68,7 @@ function VolumeSo({
                             Informe a quantidade estimada de óleo que produzirá por mês em litros (L)
                         </p>
                     </div>
-                    
+
                     <ProgressBar step={step} totalSteps={totalSteps} />
 
                     <div className="w-full pb-4">
@@ -102,7 +102,7 @@ function VolumeSo({
                             </Button>
                         </div>
                     </div>
-                    
+
                     <p className="text-center text-xs text-black-100 py-4 sm:py-6">
                         © 2026 HS Tecnologia. Todos os direitos reservados.
                     </p>

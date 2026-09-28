@@ -291,7 +291,7 @@ function Register() {
   };
 
   const getCompleteRegisterData = (lastStepData?: any): RegisterCredentials => {
-    
+
     // Mescla o que já existia no estado com o que acabou de vir do componente final
     const finalData = {
       ...additionalData,
@@ -314,7 +314,7 @@ function Register() {
       email: formData.email.trim(),
       senha: formData.senha,
       telefone: formData.telefone.replace(/\D/g, ""),
-      
+
       // DADOS DO ADDITIONALDATA (Agora usando finalData)
       tipoPessoa: finalData.tipoPessoa || "JURIDICA",
       tipoParceiro: profile ? (profile.toUpperCase() as "GERADOR" | "INSTITUCIONAL") : "INSTITUCIONAL",
@@ -322,7 +322,7 @@ function Register() {
       documento: finalData.documento.replace(/\D/g, ""),
       redesSociais: redesSociaisFormatadas,
       aceiteMarketing: Boolean(finalData.aceiteMarketing),
-      
+
       // AQUI É ONDE O "COMO CONHECEU" É RESOLVIDO COM SUCESSO:
       parceiroIndicadorId: finalData.parceiroIndicadorId !== null && finalData.parceiroIndicadorId !== undefined && String(finalData.parceiroIndicadorId).trim() !== ""
           ? String(finalData.parceiroIndicadorId)
@@ -330,11 +330,11 @@ function Register() {
       outroParceiro: typeof finalData.outroParceiro === "string" && finalData.outroParceiro.trim()
           ? finalData.outroParceiro.trim()
           : null,
-      comoConheceu: typeof finalData.comoConheceu === "string" 
-          ? finalData.comoConheceu.trim() 
+      comoConheceu: typeof finalData.comoConheceu === "string"
+          ? finalData.comoConheceu.trim()
           : "",
-      observacao: typeof finalData.observacao === "string" 
-          ? finalData.observacao.trim() 
+      observacao: typeof finalData.observacao === "string"
+          ? finalData.observacao.trim()
           : "",
 
       responsavelLegal: isJuridica ? finalData.responsavelLegal?.trim() || undefined : razaoSocialOuFormal,
@@ -395,10 +395,10 @@ function Register() {
       setLoading(true);
 
       // Passa o dado da última tela para a função que monta o payload
-      const registerData = getCompleteRegisterData(lastStepData); 
+      const registerData = getCompleteRegisterData(lastStepData);
 
       await authService.register(registerData);
-      
+
     } catch (err: any) {
     console.error(
       "Erro ao finalizar cadastro:",
@@ -850,16 +850,16 @@ function Register() {
     return (
       <div className="flex flex-col h-screen">
         <HeaderCadastro
-          title="Criar Conta"
+          title="Seja Parceiro"
           onBack={onBack}
         />
 
         <div className="flex flex-1 overflow-hidden">
           <aside className="hidden md:flex md:w-1/2 bg-[#1b6b3b] relative overflow-hidden">
-              <img 
-                  src="/assets/imagem-lateral-parceiro.png" 
-                  alt="Projeto Óleo Circular" 
-                  className="absolute bottom-0 left-0 w-auto h-full max-h-full object-contain object-left-bottom" 
+              <img
+                  src="/assets/imagem-lateral-parceiro.png"
+                  alt="Projeto Óleo Circular"
+                  className="absolute bottom-0 left-0 w-auto h-full max-h-full object-contain object-left-bottom"
               />
           </aside>
 

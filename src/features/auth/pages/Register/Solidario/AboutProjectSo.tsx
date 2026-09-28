@@ -214,7 +214,7 @@ function AboutProjectSo({
     useState<string>("");
 
   /**
-   * Carrega os parceiros indicadores.
+   * Carrega os Parceiros e Organizações.
    */
   useEffect(() => {
     const carregarParceiros = async () => {
@@ -241,7 +241,7 @@ function AboutProjectSo({
         setOpcoesParceiros(parceirosFormatados);
       } catch (error) {
         console.error(
-          "Erro ao carregar parceiros indicadores:",
+          "Erro ao carregar Parceiros e Organizações:",
           error
         );
 
@@ -552,7 +552,7 @@ function AboutProjectSo({
 
     // Atualiza o estado visual
     onDataChange?.(payload);
-    
+
       if (onSubmit) {
             try {
               await onSubmit(payload);
@@ -569,7 +569,7 @@ function AboutProjectSo({
   return (
     <div className="flex flex-col h-screen">
       <HeaderCadastro
-        title="Criar Conta"
+        title="Seja Parceiro"
         onBack={onBack}
       />
 
@@ -577,10 +577,10 @@ function AboutProjectSo({
 
         {/* IMAGEM */}
         <aside className="hidden md:flex md:w-1/2 bg-[#1b6b3b] relative overflow-hidden">
-          <img 
-            src="/assets/imagem-lateral-parceiro.png" 
-            alt="Projeto Óleo Circular" 
-            className="absolute bottom-0 left-0 w-auto h-full max-h-full object-contain object-left-bottom" 
+          <img
+            src="/assets/imagem-lateral-parceiro.png"
+            alt="Projeto Óleo Circular"
+            className="absolute bottom-0 left-0 w-auto h-full max-h-full object-contain object-left-bottom"
           />
         </aside>
 
@@ -770,7 +770,7 @@ function AboutProjectSo({
                               border-white-200
                             "
                           >
-                            PARCEIROS INDICADORES
+                            Parceiros e Organizações
                           </div>
 
                           {parceirosFiltrados.map(

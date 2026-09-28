@@ -221,7 +221,7 @@ export function PartnersApproval() {
         const lista = await authService.listarParceirosIndicadores();
         setIndicadores(lista);
       } catch (error) {
-        console.error("Erro ao carregar parceiros indicadores:", error);
+        console.error("Erro ao carregar Parceiros e Organizações:", error);
       }
     }
     carregarIndicadores();
@@ -722,12 +722,12 @@ export function PartnersApproval() {
                 </label>
 
                 <div className="mt-6 flex gap-2">
-                  <Button 
+                  <Button
                     type="button"
-                    variant="danger" 
-                    size="sm" 
-                    onClick={fecharModal} 
-                    disabled={loading} 
+                    variant="danger"
+                    size="sm"
+                    onClick={fecharModal}
+                    disabled={loading}
                     fullWidth
                     >
                       Cancelar

@@ -44,7 +44,7 @@ function HeaderPublic({ loading = false }: HeaderPublicProps) {
                             className="px-4 md:px-6"
                             disabled={loading}
                         >
-                            Criar Conta
+                            Seja Parceiro
                         </Button>
                     </>
                 ) : (

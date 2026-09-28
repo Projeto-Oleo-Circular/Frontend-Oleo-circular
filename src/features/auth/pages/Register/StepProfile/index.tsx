@@ -11,11 +11,11 @@ interface Props {
   userName?: string;
 }
 
-function StepProfile({ 
-  onSelectProfile, 
-  onBack, 
-  step, 
-  userName = 'Usuário' 
+function StepProfile({
+  onSelectProfile,
+  onBack,
+  step,
+  userName = 'Usuário'
 }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string>('');
@@ -38,14 +38,14 @@ function StepProfile({
 
   return (
     <div className="flex flex-col h-screen">
-      <HeaderCadastro title="Criar Conta" onBack={onBack} />
+      <HeaderCadastro title="Seja Parceiro" onBack={onBack} />
 
       <div className="flex flex-1 overflow-hidden">
         <aside className="hidden md:flex md:w-1/2 bg-[#1b6b3b] relative overflow-hidden">
-          <img 
-            src="/assets/imagem-lateral-parceiro.png" 
-            alt="Projeto Óleo Circular" 
-            className="absolute bottom-0 left-0 w-auto h-full max-h-full object-contain object-left-bottom" 
+          <img
+            src="/assets/imagem-lateral-parceiro.png"
+            alt="Projeto Óleo Circular"
+            className="absolute bottom-0 left-0 w-auto h-full max-h-full object-contain object-left-bottom"
           />
         </aside>
 
@@ -73,10 +73,10 @@ function StepProfile({
                 }`}
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <img 
-                    src={`/assets/icons/${profile.icon}`} 
-                    alt={profile.title} 
-                    className="w-4 sm:w-5 h-4 sm:h-5" 
+                  <img
+                    src={`/assets/icons/${profile.icon}`}
+                    alt={profile.title}
+                    className="w-4 sm:w-5 h-4 sm:h-5"
                   />
                   <p className="font-bold text-sm sm:text-base">
                     <span className="text-black-primary">{profile.label} </span>
@@ -92,10 +92,10 @@ function StepProfile({
                       key={tag.label}
                       className="flex items-center gap-1 text-[10px] sm:text-xs bg-[rgba(156,163,175,0.3)] text-black-200 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md border border-white-200"
                     >
-                      <img 
-                        src={`/assets/icons/${tag.icon}`} 
-                        alt={tag.label} 
-                        className="w-2 sm:w-3 h-2 sm:h-3" 
+                      <img
+                        src={`/assets/icons/${tag.icon}`}
+                        alt={tag.label}
+                        className="w-2 sm:w-3 h-2 sm:h-3"
                       />
                       {tag.label}
                     </span>

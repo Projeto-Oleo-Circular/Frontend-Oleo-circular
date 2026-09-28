@@ -76,13 +76,13 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       {
         to: "/admin/partners-approval",
-        label: "Locais Parceiros",
+        label: "Restaurantes e Ecopontos",
         badgeKey: "partners",
       },
 
       {
         to: "/admin/indicators",
-        label: "Parceiros Indicadores",
+        label: "Parceiros e Organizações",
       },
     ],
   },
@@ -126,8 +126,7 @@ function NavBadge({
       className="
         absolute
         -top-1.5
-        -right-2
-        min-w-[16px]
+        -right-2min-w-[16px]
         h-4
         px-1
         rounded-full
@@ -1046,8 +1045,7 @@ function AdminTopNav() {
                 shadow-lg
                 border
                 border-white-100
-                py-1
-                z-[100]
+                py-1z-[100]
                 animate-slide-down
               "
             >

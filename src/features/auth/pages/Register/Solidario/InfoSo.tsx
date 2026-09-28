@@ -4,7 +4,7 @@ import ProgressBar from "../../../../../components/ui/ProgressBar";
 import Input from '../../../../../components/ui/Input';
 import Button from '../../../../../components/ui/Button';
 import { authService } from '../../../../../services/authService'
-import useToast from '../../../../../hooks/useToast'; 
+import useToast from '../../../../../hooks/useToast';
 import Dropdown from '../../../../../components/ui/Dropdown';
 interface Props {
     onNext: () => void
@@ -73,7 +73,7 @@ function InfoSo({
             try {
                 setLoadingCategorias(true);
                 const todasCategorias = await authService.listarCategorias();
-                
+
                     const categoriasPorPerfil: Record<string, number[]> = {
                         institucional: [1, 2, 3, 4, 5],
                         comunitario: [6, 7],
@@ -355,7 +355,7 @@ function InfoSo({
             }
 
             if (onDataChange) {
-                onDataChange(dataToSave)  
+                onDataChange(dataToSave)
             }
             onNext()
 
@@ -367,14 +367,14 @@ function InfoSo({
     }
     return (
         <div className="flex flex-col h-screen">
-            <HeaderCadastro title="Criar Conta" onBack={onBack} />
+            <HeaderCadastro title="Seja Parceiro" onBack={onBack} />
 
             <div className="flex flex-1 overflow-hidden">
                 <aside className="hidden md:flex md:w-1/2 bg-[#1b6b3b] relative overflow-hidden">
-                    <img 
-                        src="/assets/imagem-lateral-parceiro.png" 
-                        alt="Projeto Óleo Circular" 
-                        className="absolute bottom-0 left-0 w-auto h-full max-h-full object-contain object-left-bottom" 
+                    <img
+                        src="/assets/imagem-lateral-parceiro.png"
+                        alt="Projeto Óleo Circular"
+                        className="absolute bottom-0 left-0 w-auto h-full max-h-full object-contain object-left-bottom"
                     />
                 </aside>
 
@@ -397,7 +397,7 @@ function InfoSo({
 
                         <div className="mb-3">
                             {loadingCategorias ? (
-                              <div className="text-center py-2 text-white-500">Carregando categorias...</div>  
+                              <div className="text-center py-2 text-white-500">Carregando categorias...</div>
                             ) : (
                                 <Dropdown
                                     placeholder="Tipo de estabelecimento"
@@ -412,7 +412,7 @@ function InfoSo({
                                 </p>
                             )}
                         </div>
-                        
+
                         <div className="bg-white rounded-xl shadow-sm mb-6 overflow-hidden">
                             <Input
                                 type="text"

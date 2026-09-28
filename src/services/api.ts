@@ -6,6 +6,7 @@ const api = axios.create({
     'Content-Type': 'application/json',
   },
 });
+console.log(import.meta.env.VITE_API_URL),
 
 // Interceptor para adicionar o token correto em cada requisição
 api.interceptors.request.use(
