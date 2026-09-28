@@ -1072,7 +1072,7 @@ function IndicadorModal({
               <h2 className="font-bold text-xl text-green-primary">
                 {indicador
                   ? "Editar Parceiro Indicador"
-                  : "Novo Parceiro Indicador"}
+                  : "Nova Organização Parceira"}
               </h2>
               <p className="text-sm text-white-500 mt-1">
                 {indicador
@@ -2047,7 +2047,7 @@ export function ParceirosIndicadores() {
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs"
             >
               <Plus className="w-3.5 h-3.5" />
-              Novo Indicador
+              Nova Organização Parceira
             </Button>
           </div>
         </div>

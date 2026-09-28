@@ -68,9 +68,12 @@ type TileStyle =
  * 6 - Condomínio
  * 7 - Feira Livre / Eventos
  *
- * 9  - Associação (ECOPONTO)
- * 10 - Cooperativa (ECOPONTO)
- * 11 - ONG
+ * 9, 10, 11 - ECOPONTO
+ * (Associação, Cooperativa e ONG
+ *  são todas exibidas como
+ *  "Ecoponto" no mapa público.
+ *  O tipo original fica apenas
+ *  na descrição interna.)
  */
 type CategoriaPontoColeta =
   | 1
@@ -86,7 +89,6 @@ type CategoriaPontoColeta =
 
 type TipoCategoria =
   | "LOCAL"
-  | "INDICADOR"
   | "ECOPONTO";
 
 interface CategoriaInfo {
@@ -105,6 +107,16 @@ interface EstabelecimentoCompleto
 
   categoriaNumero:
     CategoriaPontoColeta;
+
+  /**
+   * Nome original da categoria
+   * (Associação / Cooperativa / ONG)
+   *
+   * Usado apenas na descrição
+   * do popup, para o admin
+   * saber o tipo real.
+   */
+  tipoOriginal: string;
 }
 
 // ============================================================
@@ -133,9 +145,25 @@ const TILE_LAYERS = {
 // CORES DOS ECOPONTOS
 // ============================================================
 
-const ECOPONTO_GRADIENT_END = "#10B981";
+const ECOPONTO_COLOR = "#10B981";
+
+const ECOPONTO_GRADIENT_END = "#059669";
 
 const ECOPONTO_BADGE_COLOR = "#10B981";
+
+// ============================================================
+// MAPA DE NOMES ORIGINAIS
+// (usado apenas na descrição interna)
+// ============================================================
+
+const TIPO_ORIGINAL_LABEL: Record<
+  number,
+  string
+> = {
+  9: "Associação",
+  10: "Cooperativa",
+  11: "ONG",
+};
 
 // ============================================================
 // CATEGORIAS
@@ -248,18 +276,20 @@ const CATEGORIA_MAP: Record<
   },
 
   // ==========================================================
-  // ECOPONTOS (Associações e Cooperativas)
+  // ECOPONTOS
+  // (Associação, Cooperativa e ONG
+  //  agora são TODAS "Ecoponto")
   // ==========================================================
 
   9: {
     label:
-      "Associação",
+      "Ecoponto",
 
     icon:
-      UsersRound,
+      Recycle,
 
     color:
-      "#2563EB",
+      ECOPONTO_COLOR,
 
     tipo:
       "ECOPONTO",
@@ -267,34 +297,30 @@ const CATEGORIA_MAP: Record<
 
   10: {
     label:
-      "Cooperativa",
+      "Ecoponto",
 
     icon:
       Recycle,
 
     color:
-      "#059669",
+      ECOPONTO_COLOR,
 
     tipo:
       "ECOPONTO",
   },
 
-  // ==========================================================
-  // INDICADORES
-  // ==========================================================
-
   11: {
     label:
-      "ONG",
+      "Ecoponto",
 
     icon:
-      HandHeart,
+      Recycle,
 
     color:
-      "#7C3AED",
+      ECOPONTO_COLOR,
 
     tipo:
-      "INDICADOR",
+      "ECOPONTO",
   },
 };
 
@@ -335,6 +361,9 @@ const CATEGORIA_LABEL_TO_NUMBER: Record<
 
   "ONG":
     11,
+
+  "Ecoponto":
+    9,
 };
 
 // ============================================================
@@ -472,15 +501,6 @@ const getCategoriaNumero = (
   // DESCONHECIDA
   // ----------------------------------------------------------
 
-  /**
-   * Antes seu código transformava
-   * categoria desconhecida em 8.
-   *
-   * Isso fazia pontos aparecerem
-   * como Doador Avulso.
-   *
-   * Agora ignoramos.
-   */
   return null;
 };
 
@@ -681,13 +701,6 @@ export default function LandingPageEstabelecimentos() {
                     ponto.categoria
                   );
 
-                /**
-                 * Não mostra:
-                 *
-                 * - Doador Avulso
-                 * - categoria 8
-                 * - categoria desconhecida
-                 */
                 if (
                   categoriaNumero ===
                     null ||
@@ -697,12 +710,26 @@ export default function LandingPageEstabelecimentos() {
                   return null;
                 }
 
+                /**
+                 * Salva o tipo original
+                 * (Associação / Cooperativa / ONG)
+                 * para mostrar apenas
+                 * na descrição do popup.
+                 */
+                const tipoOriginal =
+                  TIPO_ORIGINAL_LABEL[
+                    categoriaNumero
+                  ] ||
+                  "Ecoponto";
+
                 return {
                   ...ponto,
 
                   categoriaInfo,
 
                   categoriaNumero,
+
+                  tipoOriginal,
                 };
               }
             )
@@ -856,6 +883,9 @@ export default function LandingPageEstabelecimentos() {
                     .label
                     .toLowerCase();
 
+                const tipoOriginal =
+                  item.tipoOriginal.toLowerCase();
+
                 return (
                   item
                     .nomePontoColeta
@@ -867,6 +897,9 @@ export default function LandingPageEstabelecimentos() {
                     termo
                   ) ||
                   categoria.includes(
+                    termo
+                  ) ||
+                  tipoOriginal.includes(
                     termo
                   )
                 );
@@ -1021,6 +1054,7 @@ export default function LandingPageEstabelecimentos() {
 
   // ==========================================================
   // CONTAGEM DE CATEGORIAS
+  // (Agrupa 9, 10 e 11 em "Ecoponto")
   // ==========================================================
 
   const contagemCategorias =
@@ -1335,10 +1369,6 @@ export default function LandingPageEstabelecimentos() {
                 tipo ===
                 "ECOPONTO";
 
-              const ehIndicador =
-                tipo ===
-                "INDICADOR";
-
               // ==============================================
               // ÍCONE SVG
               // ==============================================
@@ -1350,8 +1380,6 @@ export default function LandingPageEstabelecimentos() {
                     size={
                       ehEcoponto
                         ? 22
-                        : ehIndicador
-                        ? 20
                         : 18
                     }
                     strokeWidth={
@@ -1377,40 +1405,28 @@ export default function LandingPageEstabelecimentos() {
                           width: ${
                             ehEcoponto
                               ? "48px"
-                              : ehIndicador
-                              ? "44px"
                               : "38px"
                           };
 
                           height: ${
                             ehEcoponto
                               ? "48px"
-                              : ehIndicador
-                              ? "44px"
                               : "38px"
                           };
 
                           background: ${
                             ehEcoponto
-                              ? `linear-gradient(135deg, ${color} 0%, ${ECOPONTO_GRADIENT_END} 100%)`
+                              ? `linear-gradient(135deg, ${ECOPONTO_COLOR} 0%, ${ECOPONTO_GRADIENT_END} 100%)`
                               : color
                           };
 
-                          border-radius: ${
-                            ehEcoponto
-                              ? "50%"
-                              : ehIndicador
-                              ? "12px"
-                              : "50%"
-                          };
+                          border-radius: 50%;
 
                           border: 4px solid #ffffff;
 
                           box-shadow: ${
                             ehEcoponto
                               ? "0 6px 20px rgba(5, 150, 105, 0.50), 0 0 0 4px rgba(16, 185, 129, 0.20)"
-                              : ehIndicador
-                              ? "0 4px 14px rgba(0,0,0,0.40)"
                               : "0 2px 8px rgba(0,0,0,0.30)"
                           };
 
@@ -1421,65 +1437,7 @@ export default function LandingPageEstabelecimentos() {
                       >
                         ${iconMarkup}
 
-                        ${
-                          ehEcoponto
-                            ? `
-                              <div
-                                style="
-                                  position: absolute;
-                                  bottom: -4px;
-                                  left: 50%;
-                                  transform: translateX(-50%);
 
-                                  background: ${ECOPONTO_BADGE_COLOR};
-                                  color: #ffffff;
-
-                                  font-size: 8px;
-                                  font-weight: 800;
-
-                                  padding: 2px 6px;
-
-                                  border-radius: 8px;
-
-                                  border: 2px solid #ffffff;
-
-                                  white-space: nowrap;
-
-                                  letter-spacing: 0.5px;
-                                "
-                              >
-                                ECO
-                              </div>
-                            `
-                            : ""
-                        }
-
-                        ${
-                          ehIndicador
-                            ? `
-                              <div
-                                style="
-                                  position: absolute;
-                                  top: -6px;
-                                  right: -6px;
-
-                                  width: 15px;
-                                  height: 15px;
-
-                                  background: #ffffff;
-
-                                  border: 3px solid ${color};
-
-                                  border-radius: 50%;
-
-                                  box-shadow:
-                                    0 1px 3px
-                                    rgba(0,0,0,0.25);
-                                "
-                              ></div>
-                            `
-                            : ""
-                        }
                       </div>
                     `,
 
@@ -1492,11 +1450,6 @@ export default function LandingPageEstabelecimentos() {
                             48,
                             48,
                           ]
-                        : ehIndicador
-                        ? [
-                            44,
-                            44,
-                          ]
                         : [
                             38,
                             38,
@@ -1508,11 +1461,6 @@ export default function LandingPageEstabelecimentos() {
                             24,
                             48,
                           ]
-                        : ehIndicador
-                        ? [
-                            22,
-                            44,
-                          ]
                         : [
                             19,
                             38,
@@ -1523,11 +1471,6 @@ export default function LandingPageEstabelecimentos() {
                         ? [
                             0,
                             -48,
-                          ]
-                        : ehIndicador
-                        ? [
-                            0,
-                            -44,
                           ]
                         : [
                             0,
@@ -1576,20 +1519,13 @@ export default function LandingPageEstabelecimentos() {
                             ${
                               ehEcoponto
                                 ? "w-11 h-11 rounded-full"
-                                : ehIndicador
-                                ? "w-10 h-10 rounded-xl"
                                 : "w-8 h-8 rounded-full"
                             }
                           `}
                           style={{
-                            backgroundColor:
-                              ehEcoponto
-                                ? undefined
-                                : color,
-
                             background:
                               ehEcoponto
-                                ? `linear-gradient(135deg, ${color} 0%, ${ECOPONTO_GRADIENT_END} 100%)`
+                                ? `linear-gradient(135deg, ${ECOPONTO_COLOR} 0%, ${ECOPONTO_GRADIENT_END} 100%)`
                                 : color,
                           }}
                         >
@@ -1598,8 +1534,6 @@ export default function LandingPageEstabelecimentos() {
                             size={
                               ehEcoponto
                                 ? 22
-                                : ehIndicador
-                                ? 19
                                 : 16
                             }
                             strokeWidth={
@@ -1644,24 +1578,7 @@ export default function LandingPageEstabelecimentos() {
                                   ECOPONTO_BADGE_COLOR,
                               }}
                             >
-                              ♻️ Ecoponto
-                            </span>
-                          )}
-
-                          {ehIndicador && (
-                            <span
-                              className="
-                                text-[10px]
-                                font-semibold
-                                uppercase
-                                tracking-wide
-                              "
-                              style={{
-                                color,
-                              }}
-                            >
-                              Parceiro
-                              Indicador
+                              Ecoponto
                             </span>
                           )}
                         </div>
@@ -1689,14 +1606,12 @@ export default function LandingPageEstabelecimentos() {
                           <span className="text-white-600">
                             <span className="font-medium">
                               {ehEcoponto
-                                ? "Ecoponto:"
-                                : ehIndicador
-                                ? "Parceiro Indicador:"
+                                ? "Tipo:"
                                 : "Categoria:"}
                             </span>{" "}
-                            {
-                              label
-                            }
+                            {ehEcoponto
+                              ? `Ecoponto (${estabelecimento.tipoOriginal})`
+                              : label}
                           </span>
                         </p>
 
@@ -2143,10 +2058,6 @@ export default function LandingPageEstabelecimentos() {
                   ] ||
                   0;
 
-                /**
-                 * Não mostra categoria
-                 * sem ponto.
-                 */
                 if (
                   count ===
                   0
@@ -2160,10 +2071,6 @@ export default function LandingPageEstabelecimentos() {
                 const ehEcoponto =
                   config.tipo ===
                   "ECOPONTO";
-
-                const ehIndicador =
-                  config.tipo ===
-                  "INDICADOR";
 
                 return (
                   <button
@@ -2185,8 +2092,7 @@ export default function LandingPageEstabelecimentos() {
                       gap-1
 
                       ${
-                        ehEcoponto ||
-                        ehIndicador
+                        ehEcoponto
                           ? "rounded-lg"
                           : "rounded-full"
                       }
@@ -2204,14 +2110,9 @@ export default function LandingPageEstabelecimentos() {
                       categoriaFiltro ===
                       numKey
                         ? {
-                            backgroundColor:
-                              ehEcoponto
-                                ? undefined
-                                : config.color,
-
                             background:
                               ehEcoponto
-                                ? `linear-gradient(135deg, ${config.color} 0%, ${ECOPONTO_GRADIENT_END} 100%)`
+                                ? `linear-gradient(135deg, ${ECOPONTO_COLOR} 0%, ${ECOPONTO_GRADIENT_END} 100%)`
                                 : config.color,
                           }
                         : {}
@@ -2227,13 +2128,7 @@ export default function LandingPageEstabelecimentos() {
 
                     {ehEcoponto && (
                       <span className="text-[9px] font-bold">
-                        ♻️
-                      </span>
-                    )}
 
-                    {ehIndicador && (
-                      <span className="text-[9px] opacity-70">
-                        Indicador
                       </span>
                     )}
 
@@ -2338,10 +2233,6 @@ export default function LandingPageEstabelecimentos() {
                 config.tipo ===
                 "ECOPONTO";
 
-              const ehIndicador =
-                config.tipo ===
-                "INDICADOR";
-
               return (
                 <button
                   key={
@@ -2365,8 +2256,7 @@ export default function LandingPageEstabelecimentos() {
                     gap-0.5
 
                     ${
-                      ehEcoponto ||
-                      ehIndicador
+                      ehEcoponto
                         ? "rounded-lg"
                         : "rounded-full"
                     }
@@ -2384,14 +2274,9 @@ export default function LandingPageEstabelecimentos() {
                     categoriaFiltro ===
                     numKey
                       ? {
-                          backgroundColor:
-                            ehEcoponto
-                              ? undefined
-                              : config.color,
-
                           background:
                             ehEcoponto
-                              ? `linear-gradient(135deg, ${config.color} 0%, ${ECOPONTO_GRADIENT_END} 100%)`
+                              ? `linear-gradient(135deg, ${ECOPONTO_COLOR} 0%, ${ECOPONTO_GRADIENT_END} 100%)`
                               : config.color,
                         }
                       : {}
@@ -2401,7 +2286,7 @@ export default function LandingPageEstabelecimentos() {
 
                   {ehEcoponto && (
                     <span className="text-[8px]">
-                      ♻️
+
                     </span>
                   )}
 
