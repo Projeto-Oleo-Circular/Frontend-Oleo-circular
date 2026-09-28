@@ -82,7 +82,7 @@ const NAV_ITEMS: NavItem[] = [
 
       {
         to: "/admin/indicators",
-        label: "Organizações Parceiras",
+        label: "Parceiros Indicadores",
       },
     ],
   },
@@ -946,9 +946,9 @@ function AdminTopNav() {
             src="/assets/logo-horizontal.svg"
             alt="Logo do Óleo Circular"
             className="
-              h-12
-              sm:h-13
-              md:h-15
+              h-8
+              sm:h-10
+              md:h-11
               w-auto
               cursor-pointer
             "
@@ -1221,7 +1221,7 @@ function AdminTopNav() {
                 <img
                   src="/assets/logo-horizontal.svg"
                   alt="Logo do Óleo Circular"
-                  className="h-12 w-auto"
+                  className="h-8 w-auto"
                 />
 
                 <button

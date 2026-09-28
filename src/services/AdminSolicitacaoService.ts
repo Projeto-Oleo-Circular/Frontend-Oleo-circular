@@ -106,14 +106,6 @@ export const adminSolicitacoesService = {
         return response.data;
     },
 
-    /**
-     * Excluir uma solicitação de coleta (admin)
-     * DELETE /admin/solicitacoes-coleta/{id}
-     */
-    async excluir(id: number): Promise<void> {
-        await api.delete(`/admin/solicitacoes-coleta/${id}`);
-    },
-
 async criar(payload: CriarSolicitacaoPayload): Promise<SolicitacaoColeta> {
     const response = await api.post<SolicitacaoColeta>(
         '/admin/solicitacoes-coleta',

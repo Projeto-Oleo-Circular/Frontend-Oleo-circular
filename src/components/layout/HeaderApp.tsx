@@ -46,7 +46,7 @@ function HeaderApp({ userName = "Usuário", userAvatar }: HeaderAppProps) {
             <img 
                 src="/assets/logo-horizontal.svg" 
                 alt="Logotipo do Óleo Circular" 
-                className="h-12 sm:h-13 md:h-15 w-auto cursor-pointer" 
+                className="h-8 sm:h-10 md:h-12 w-auto cursor-pointer" 
                 onClick={() => navigate("/home")}
             />
 

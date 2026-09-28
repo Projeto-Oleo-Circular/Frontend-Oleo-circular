@@ -24,7 +24,6 @@ import {
   Mail,
   Plus,
   Search,
-  Trash2,
 } from "lucide-react";
 import SummaryCard from "../../../../components/ui/SummaryCard";
 import Button from "../../../../components/ui/Button";
@@ -46,7 +45,7 @@ interface Contagens {
   total: number;
 }
 
-type ModalTipo = "agendar" | "concluir" | "detalhes" | "cancelar" | null;
+type ModalTipo = "agendar" | "concluir" | "detalhes" | null;
 type StepCriar = "selecionar_parceiro" | "selecionar_ponto" | "dados_solicitacao";
 
 const TURNOS_AGENDAMENTO = [
@@ -189,7 +188,6 @@ export function Requests() {
   const [dataAgendamento, setDataAgendamento] = useState("");
   const [horarioSelecionado, setHorarioSelecionado] = useState("");
   const [volumeColetado, setVolumeColetado] = useState("");
-  const [observacaoCancelar, setObservacaoCancelar] = useState("");
   const [salvando, setSalvando] = useState(false);
   const hoje = new Date().toLocaleDateString("en-CA");
 
@@ -250,7 +248,7 @@ export function Requests() {
         const lista = await authService.listarParceirosIndicadores();
         setIndicadores(lista);
       } catch (error) {
-        console.error("Erro ao carregar organizações parceiras:", error);
+        console.error("Erro ao carregar parceiros indicadores:", error);
       }
     }
     carregarIndicadores();
@@ -387,7 +385,6 @@ export function Requests() {
     setDataAgendamento("");
     setHorarioSelecionado("");
     setVolumeColetado("");
-    setObservacaoCancelar("");
   };
 
   const fecharModal = () => setModal({ tipo: null, solicitacao: null });
@@ -443,46 +440,15 @@ export function Requests() {
           type: "success",
           message: `Coleta #${modal.solicitacao.id} concluída com sucesso.`,
         });
-      } else if (modal.tipo === "cancelar") {
-        // Como o backend não aceita o status "CANCELADA", o cancelamento executa a exclusão da solicitação
-        await adminSolicitacoesService.excluir(modal.solicitacao.id);
-
-        addToast({
-          type: "success",
-          message: `Solicitação #${modal.solicitacao.id} cancelada e excluída com sucesso.`,
-        });
       }
 
       await Promise.all([carregarLista(), carregarContagens()]);
       fecharModal();
     } catch (error) {
-      console.error("Erro ao processar modal:", error);
+      console.error("Erro ao atualizar status:", error);
       addToast({
         type: "error",
-        message: extrairMensagemErro(error, "Erro ao processar ação na solicitação."),
-      });
-    } finally {
-      setSalvando(false);
-    }
-  };
-
-  const excluirSolicitacao = async (id: number) => {
-    if (!window.confirm("Tem certeza que deseja excluir esta solicitação permanentemente?")) return;
-    setSalvando(true);
-    try {
-      await adminSolicitacoesService.excluir(id);
-
-      addToast({
-        type: "success",
-        message: "Solicitação excluída com sucesso.",
-      });
-      fecharModal();
-      await Promise.all([carregarLista(), carregarContagens()]);
-    } catch (error) {
-      console.error("Erro ao excluir solicitação:", error);
-      addToast({
-        type: "error",
-        message: extrairMensagemErro(error, "Erro ao excluir solicitação."),
+        message: extrairMensagemErro(error, "Erro ao atualizar status da solicitação."),
       });
     } finally {
       setSalvando(false);
@@ -517,14 +483,6 @@ export function Requests() {
             Concluir
           </button>
         )}
-
-        <button
-          onClick={() => abrirModal("cancelar", solicitacao)}
-          className="p-1.5 rounded-lg border border-red-200 text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
-          title="Cancelar Solicitação"
-        >
-          <X className="w-4 h-4" />
-        </button>
 
         <button
           onClick={() => abrirModal("detalhes", solicitacao)}
@@ -833,6 +791,7 @@ export function Requests() {
                     )}
                   </div>
 
+                  {/* FOOTER CANCELAR */}
                   <div className="pt-4 mt-4 border-t border-white-100">
                     <Button 
                         type="button"
@@ -913,6 +872,7 @@ export function Requests() {
                     )}
                   </div>
 
+                  {/* FOOTER CANCELAR */}
                   <div className="pt-4 border-t border-white-100">
                     <Button 
                       type="button"
@@ -1097,6 +1057,8 @@ export function Requests() {
                       }
 
                       setDataAgendamento(dataSelecionada);
+
+                      // Limpa o horário caso altere a data
                       setHorarioSelecionado("");
                     }}
                     className="w-full border border-white-300 rounded-lg px-3 py-2 mt-1 text-sm focus:outline-none focus:border-green-primary bg-white cursor-pointer"
@@ -1236,73 +1198,8 @@ export function Requests() {
           </div>
         )}
 
-        {modal.tipo === "cancelar" && modal.solicitacao && (
-          <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-xl animate-slide-down">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="font-bold text-lg text-green-primary">
-                  Confirmar Cancelamento
-                </h2>
-                <button
-                  type="button"
-                  onClick={fecharModal}
-                  className="text-red-primary hover:opacity-70 transition-opacity cursor-pointer disabled:opacity-40"
-                  disabled={salvando}
-                  title="Fechar"
-                  aria-label="Fechar"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <p className="text-sm text-white-600 mb-4">
-                Deseja cancelar a solicitação <strong className="text-black-primary">#{modal.solicitacao.id}</strong>?
-              </p>
-
-              <label className="block mb-4">
-                <span className="text-xs text-white-600 font-medium">
-                  Observações (opcional)
-                </span>
-                <textarea
-                  rows={3}
-                  placeholder="Escreva um comentário..."
-                  value={observacaoCancelar}
-                  onChange={(e) => setObservacaoCancelar(e.target.value)}
-                  className="w-full border border-white-200 rounded-lg p-2 mt-1 text-sm focus:outline-none focus:border-green-primary resize-none bg-white-primary text-black-primary"
-                  disabled={salvando}
-                />
-              </label>
-
-              <div className="flex gap-3">
-                <Button
-                  type="button"
-                  variant="danger"
-                  size="sm"
-                  onClick={fecharModal}
-                  disabled={salvando}
-                  fullWidth
-                >
-                  Cancelar
-                </Button>
-
-                <Button
-                  variant="primary"
-                  size="sm"
-                  loading={salvando}
-                  onClick={confirmarModal}
-                  disabled={salvando}
-                  fullWidth
-                  className="rounded-full bg-green-700 hover:bg-green-800 text-white"
-                >
-                  Confirmar
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* ========================================================= */}
-        {/* MODAL: DETALHES DA SOLICITAÇÃO (Atualizado com botão Excluir) */}
+        {/* MODAL: DETALHES DA SOLICITAÇÃO */}
         {/* ========================================================= */}
         {modal.tipo === "detalhes" && modal.solicitacao && (
           <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
@@ -1420,23 +1317,12 @@ export function Requests() {
                 )}
               </div>
 
-              {/* Rodapé com botão Excluir e Fechar */}
-              <div className="mt-6 pt-4 border-t border-white-100 flex items-center justify-between gap-3">
-                <Button
-                  variant="danger"
-                  size="sm"
-                  onClick={() => modal.solicitacao && excluirSolicitacao(modal.solicitacao.id)}
-                  disabled={salvando}
-                  className="flex items-center gap-1.5"
-                >
-                  Excluir
-                </Button>
-
+              <div className="mt-6 pt-4 border-t border-white-100 flex">
                 <Button
                   variant="primary"
                   size="sm"
                   onClick={fecharModal}
-                  disabled={salvando}
+                  fullWidth
                 >
                   Fechar
                 </Button>

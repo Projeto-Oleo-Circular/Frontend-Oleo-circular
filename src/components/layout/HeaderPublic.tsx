@@ -17,7 +17,7 @@ function HeaderPublic({ loading = false }: HeaderPublicProps) {
             <img
                 src="/assets/logo-horizontal.svg"
                 alt="Logotipo do Óleo Circular"
-                className="h-12 md:h-15 w-auto cursor-pointer"
+                className="h-10 md:h-12 w-auto cursor-pointer"
                 onClick={() => navigate('/')}
             />
 
