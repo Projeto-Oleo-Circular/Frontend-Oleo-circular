@@ -50,9 +50,9 @@ export default function RouteSummaryModal({
   );
   const urlWazePrimeiroPonto = primeiroPontoComCoordenada?.latlng
     ? gerarUrlWazePonto(
-      primeiroPontoComCoordenada.latlng[0],
-      primeiroPontoComCoordenada.latlng[1],
-    )
+        primeiroPontoComCoordenada.latlng[0],
+        primeiroPontoComCoordenada.latlng[1],
+      )
     : null;
 
   const excedeLimiteGoogleMaps =
