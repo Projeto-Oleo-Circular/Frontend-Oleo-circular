@@ -24,11 +24,13 @@ import {
   Mail,
   Plus,
   Search,
+  Trash2,
 } from "lucide-react";
 import SummaryCard from "../../../../components/ui/SummaryCard";
 import Button from "../../../../components/ui/Button";
 import Pagination from "../../../../components/ui/Pagination";
 import Footer from "../../../../components/layout/Footer";
+import { ConfirmarExclusaoModal } from "../../../../components/modal/ConfirmarExclusaoModal";
 import {
   authService,
   type ParceiroIndicador,
@@ -189,6 +191,8 @@ export function Requests() {
   const [horarioSelecionado, setHorarioSelecionado] = useState("");
   const [volumeColetado, setVolumeColetado] = useState("");
   const [salvando, setSalvando] = useState(false);
+  const [solicitacaoExclusao, setSolicitacaoExclusao] = useState<SolicitacaoColeta | null>(null);
+  const [excluindo, setExcluindo] = useState(false);
   const hoje = new Date().toLocaleDateString("en-CA");
 
   const carregarLista = useCallback(async () => {
@@ -241,6 +245,38 @@ export function Requests() {
   useEffect(() => {
     carregarContagens();
   }, [carregarContagens]);
+
+  const handleConfirmarExclusao = async () => {
+    if (!solicitacaoExclusao) return;
+
+    setExcluindo(true);
+    try {
+      await adminSolicitacoesService.excluir(solicitacaoExclusao.id);
+      addToast({
+        type: "success",
+        message: "Solicitação de coleta excluída com sucesso.",
+      });
+      setSolicitacaoExclusao(null);
+
+      if (itens.length <= 1 && page > 1) {
+        setPage((prev) => prev - 1);
+      } else {
+        await carregarLista();
+      }
+      await carregarContagens();
+    } catch (error) {
+      console.error("Erro ao excluir solicitação:", error);
+      addToast({
+        type: "error",
+        message: extrairMensagemErro(
+          error,
+          "Não foi possível excluir a solicitação de coleta."
+        ),
+      });
+    } finally {
+      setExcluindo(false);
+    }
+  };
 
   useEffect(() => {
     async function carregarIndicadores() {
@@ -490,6 +526,13 @@ export function Requests() {
           title="Ver Detalhes"
         >
           <Eye className="w-4 h-4" />
+        </button>
+        <button
+          onClick={() => setSolicitacaoExclusao(solicitacao)}
+          className="p-1.5 rounded-lg border border-red-primary text-red-primary hover:bg-red-100 transition-colors cursor-pointer"
+          title="Excluir Solicitação"
+        >
+          <Trash2 className="w-4 h-4" />
         </button>
       </div>
     );
@@ -1330,6 +1373,34 @@ export function Requests() {
             </div>
           </div>
         )}
+
+        {/* MODAL EXCLUIR SOLICITAÇÃO */}
+        <ConfirmarExclusaoModal
+          isOpen={Boolean(solicitacaoExclusao)}
+          descricao={
+            solicitacaoExclusao ? (
+              <>
+                Deseja excluir a solicitação de coleta{" "}
+                <strong>#{solicitacaoExclusao.id}</strong> do ponto{" "}
+                <strong>
+                  {solicitacaoExclusao.pontoColeta?.nomePontoColeta ||
+                    solicitacaoExclusao.parceiro?.razaoSocial ||
+                    solicitacaoExclusao.parceiro?.nome ||
+                    "—"}
+                </strong>
+                ?
+              </>
+            ) : null
+          }
+          avisoCascata={
+            solicitacaoExclusao?.status === "CONCLUIDA"
+              ? "Atenção: esta solicitação já está concluída. Excluí-la pode impactar o histórico e os indicadores ambientais. O ponto de coleta e o parceiro permanecerão cadastrados."
+              : "Apenas esta solicitação de coleta será excluída. O ponto de coleta e o parceiro permanecerão cadastrados."
+          }
+          excluindo={excluindo}
+          onCancelar={() => setSolicitacaoExclusao(null)}
+          onConfirmar={handleConfirmarExclusao}
+        />
       </main>
 
       <Footer />

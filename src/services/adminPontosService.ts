@@ -102,4 +102,8 @@ export const adminPontosService = {
 
     return response.data;
   },
+
+  async excluirPonto(id: number): Promise<void> {
+    await api.delete(`/admin/pontos/${id}`);
+  },
 };

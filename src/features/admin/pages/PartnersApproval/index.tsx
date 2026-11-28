@@ -34,12 +34,15 @@ import {
   XCircle,
   Plus,
   Pencil,
+  Trash2,
 } from "lucide-react";
 import Button from "../../../../components/ui/Button";
 import Footer from "../../../../components/layout/Footer";
 import SummaryCard from "../../../../components/ui/SummaryCard";
 import { IndicadoresAmbientais } from "../../../../components/dash/IndicadoresAmbientais";
 import Pagination from "../../../../components/ui/Pagination";
+import { ConfirmarExclusaoModal } from "../../../../components/modal/ConfirmarExclusaoModal";
+import { useToast } from "../../../../hooks/useToast";
 
 interface ContagensParceiros {
   pendentes: number;
@@ -85,6 +88,7 @@ function obterNomeOuRazaoSocial(parceiro: Parceiro): string {
 }
 
 export function PartnersApproval() {
+  const { addToast } = useToast();
   const [parceiros, setParceiros] = useState<Parceiro[]>([]);
   const [indicadores, setIndicadores] = useState<ParceiroIndicador[]>([]);
   const [loading, setLoading] = useState(true);
@@ -92,6 +96,8 @@ export function PartnersApproval() {
   const [observacaoModal, setObservacaoModal] = useState("");
   const [contagens, setContagens] = useState<ContagensParceiros | null>(null);
   const [isModalCriarOpen, setIsModalCriarOpen] = useState(false);
+  const [parceiroExclusao, setParceiroExclusao] = useState<Parceiro | null>(null);
+  const [excluindo, setExcluindo] = useState(false);
 
   // ----------------------------------------------------------
   // Paginação
@@ -285,6 +291,36 @@ export function PartnersApproval() {
 
   const handleAbrirModalCriar = () => {
     setIsModalCriarOpen(true);
+  };
+
+  const handleConfirmarExclusao = async () => {
+    if (!parceiroExclusao) return;
+
+    setExcluindo(true);
+    try {
+      await adminParceiroService.excluirParceiro(parceiroExclusao.id);
+      addToast({
+        type: "success",
+        message: "Parceiro excluído com sucesso.",
+      });
+      setParceiroExclusao(null);
+
+      if (parceiros.length <= 1 && page > 1) {
+        setPage((prev) => prev - 1);
+      } else {
+        await carregarParceiros();
+      }
+      await carregarContagensParceiros();
+    } catch (error: any) {
+      console.error("Erro ao excluir parceiro:", error);
+      const mensagem =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Não foi possível excluir o parceiro.";
+      addToast({ type: "error", message: mensagem });
+    } finally {
+      setExcluindo(false);
+    }
   };
 
   const handleCriarParceiro = async (dados: NovoParceiroPayload) => {
@@ -658,6 +694,13 @@ export function PartnersApproval() {
                             title="Ver Detalhes"
                           >
                             <Eye className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => setParceiroExclusao(parceiro)}
+                            className="p-1.5 rounded-lg border border-red-primary text-red-primary hover:bg-red-100 transition-colors cursor-pointer"
+                            title="Excluir Parceiro"
+                          >
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       </td>
@@ -1090,6 +1133,23 @@ export function PartnersApproval() {
           onSubmit={handleCriarParceiro}
           indicadores={indicadores}
           loading={salvando}
+        />
+
+        {/* MODAL EXCLUIR PARCEIRO */}
+        <ConfirmarExclusaoModal
+          isOpen={Boolean(parceiroExclusao)}
+          descricao={
+            parceiroExclusao ? (
+              <>
+                Deseja excluir o parceiro{" "}
+                <strong>{obterNomeOuRazaoSocial(parceiroExclusao)}</strong>?
+              </>
+            ) : null
+          }
+          avisoCascata="Atenção: ao excluir este parceiro, todos os pontos de coleta vinculados a ele e todas as suas solicitações de coleta (tanto em curso quanto concluídas) também serão excluídos, o que pode impactar o histórico e os indicadores ambientais."
+          excluindo={excluindo}
+          onCancelar={() => setParceiroExclusao(null)}
+          onConfirmar={handleConfirmarExclusao}
         />
       </main>
 

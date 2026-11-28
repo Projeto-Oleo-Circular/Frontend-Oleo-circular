@@ -34,6 +34,7 @@ import {
   FileText,
   Plus,
   Pencil,
+  Trash2,
 } from "lucide-react";
 
 import SummaryCard from "../../../../components/ui/SummaryCard";
@@ -42,7 +43,9 @@ import Pagination from "../../../../components/ui/Pagination";
 import Footer from "../../../../components/layout/Footer";
 import { CriarPontoColetaModal } from "../../../../components/modal/CriarPontoColetaModal";
 import { SelecionarParceiroModal } from "../../../../components/modal/SelecionarParceiroModal";
+import { ConfirmarExclusaoModal } from "../../../../components/modal/ConfirmarExclusaoModal";
 import { IndicadoresAmbientais } from "../../../../components/dash/IndicadoresAmbientais";
+import { useToast } from "../../../../hooks/useToast";
 
 interface ContagensPontos {
   pendentes: number;
@@ -112,6 +115,7 @@ function obterNomeResponsavel(ponto: PontoColetaAdmin): string {
 }
 
 export function PointsApproval() {
+  const { addToast } = useToast();
   const [pontos, setPontos] = useState<PontoColetaAdmin[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
@@ -124,6 +128,8 @@ export function PointsApproval() {
   const [salvando, setSalvando] = useState(false);
   const [observacaoModal, setObservacaoModal] = useState("");
   const [mensagemErroModal, setMensagemErroModal] = useState("");
+  const [pontoExclusao, setPontoExclusao] = useState<PontoColetaAdmin | null>(null);
+  const [excluindo, setExcluindo] = useState(false);
 
   // Estados para criação e edição de ponto
   const [parceiroSelecionado, setParceiroSelecionado] = useState<Parceiro | null>(null);
@@ -287,6 +293,36 @@ export function PointsApproval() {
 
   const handleAbrirSelecionarParceiro = () => {
     setIsModalSelecionarParceiroOpen(true);
+  };
+
+  const handleConfirmarExclusao = async () => {
+    if (!pontoExclusao) return;
+
+    setExcluindo(true);
+    try {
+      await adminPontosService.excluirPonto(pontoExclusao.id);
+      addToast({
+        type: "success",
+        message: "Ponto de coleta excluído com sucesso.",
+      });
+      setPontoExclusao(null);
+
+      if (pontos.length <= 1 && page > 1) {
+        setPage((prev) => prev - 1);
+      } else {
+        await carregarPontos();
+      }
+      await carregarContagensPontos();
+    } catch (error: any) {
+      console.error("Erro ao excluir ponto de coleta:", error);
+      const mensagem =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Não foi possível excluir o ponto de coleta.";
+      addToast({ type: "error", message: mensagem });
+    } finally {
+      setExcluindo(false);
+    }
   };
 
   const handleSelecionarParceiro = (parceiro: Parceiro) => {
@@ -617,6 +653,13 @@ export function PointsApproval() {
                             title="Ver Detalhes"
                           >
                             <Eye className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => setPontoExclusao(ponto)}
+                            className="p-1.5 rounded-lg border border-red-primary text-red-primary hover:bg-red-100 transition-colors cursor-pointer"
+                            title="Excluir Ponto"
+                          >
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       </td>
@@ -1127,6 +1170,23 @@ export function PointsApproval() {
             </div>
           </div>
         )}
+
+        {/* MODAL EXCLUIR PONTO */}
+        <ConfirmarExclusaoModal
+          isOpen={Boolean(pontoExclusao)}
+          descricao={
+            pontoExclusao ? (
+              <>
+                Deseja excluir o ponto de coleta{" "}
+                <strong>{obterNomePontoOuRazaoSocial(pontoExclusao)}</strong>?
+              </>
+            ) : null
+          }
+          avisoCascata="Atenção: ao excluir este ponto de coleta, todas as solicitações de coleta vinculadas a ele (tanto em curso quanto concluídas) também serão excluídas, o que pode impactar o histórico e os indicadores ambientais. O parceiro permanecerá cadastrado."
+          excluindo={excluindo}
+          onCancelar={() => setPontoExclusao(null)}
+          onConfirmar={handleConfirmarExclusao}
+        />
       </main>
       <Footer />
     </div>

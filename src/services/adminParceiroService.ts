@@ -63,5 +63,9 @@ async atualizarParceiro(id: number, payload: Partial<Parceiro>): Promise<Parceir
   // Se houver dados retornados, você pode querer atualizar o cache/localStorage se for o parceiro atual
   // mas como é admin, geralmente não precisa
   return response.data;
+},
+
+async excluirParceiro(id: number): Promise<void> {
+  await api.delete(`/admin/parceiros/${id}`);
 }
 };
