@@ -18,6 +18,7 @@ import {
   Loader2,
   Navigation,
   Search,
+  Share2,
   X,
 } from "lucide-react";
 
@@ -39,6 +40,7 @@ import {
 } from "../../../../services/AdminSolicitacaoService";
 
 import Footer from "../../../../components/layout/Footer";
+import RouteSummaryModal from "./components/RouteSummaryModal";
 
 // ======================================================
 // TIPOS
@@ -153,7 +155,7 @@ const obterCoordenadasDoPonto = (
 ): [number, number] | null => {
   const registro =
     ponto as PontoColetaAdmin &
-      Record<string, unknown>;
+    Record<string, unknown>;
 
   const parceiro = (
     registro.parceiro || {}
@@ -162,22 +164,22 @@ const obterCoordenadasDoPonto = (
 
   const latitudeBruta = numeroValido(
     registro.latitude ??
-      registro.lat ??
-      registro.enderecoLatitude ??
-      parceiro.latitude ??
-      parceiro.lat ??
-      parceiro.enderecoLatitude,
+    registro.lat ??
+    registro.enderecoLatitude ??
+    parceiro.latitude ??
+    parceiro.lat ??
+    parceiro.enderecoLatitude,
   );
 
   const longitudeBruta = numeroValido(
     registro.longitude ??
-      registro.lng ??
-      registro.lon ??
-      registro.enderecoLongitude ??
-      parceiro.longitude ??
-      parceiro.lng ??
-      parceiro.lon ??
-      parceiro.enderecoLongitude,
+    registro.lng ??
+    registro.lon ??
+    registro.enderecoLongitude ??
+    parceiro.longitude ??
+    parceiro.lng ??
+    parceiro.lon ??
+    parceiro.enderecoLongitude,
   );
 
   if (
@@ -259,9 +261,8 @@ const criarIcone = (
           border: ${border}px solid white;
           box-shadow:
             0 0 4px rgba(0,0,0,.5),
-            0 0 0 ${
-              selecionado ? 3 : 0
-            }px #166534;
+            0 0 0 ${selecionado ? 3 : 0
+      }px #166534;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -658,7 +659,7 @@ function MapPage() {
 
                 if (
                   !acumulador[
-                    key
+                  key
                   ]
                 ) {
                   acumulador[
@@ -683,7 +684,7 @@ function MapPage() {
                 normalizarPonto(
                   ponto,
                   solicitacoesPorPonto[
-                    ponto.id
+                  ponto.id
                   ] || [],
                 ),
             );
@@ -762,9 +763,8 @@ function MapPage() {
                 ${ponto.numero} -
                 ${ponto.bairro},
                 ${ponto.cidade}
-                ${
-                  ponto.estado ||
-                  ""
+                ${ponto.estado ||
+                ""
                 }
               `.toLowerCase();
 
@@ -911,7 +911,7 @@ function MapPage() {
 
         if (
           data.code !==
-            "Ok" ||
+          "Ok" ||
           !data.routes?.[0]
         ) {
           throw new Error(
@@ -932,13 +932,13 @@ function MapPage() {
                 lng,
                 lat,
               ]: [
-                number,
-                number,
-              ],
+                  number,
+                  number,
+                ],
             ) => [
-              lat,
-              lng,
-            ],
+                lat,
+                lng,
+              ],
           );
 
         setRota({
@@ -1123,11 +1123,10 @@ function MapPage() {
                   cursor-pointer
                   whitespace-nowrap
 
-                  ${
-                    modoFiltro ===
+                  ${modoFiltro ===
                     "todos"
-                      ? "bg-green-primary text-white"
-                      : "text-white-600 hover:bg-white-100"
+                    ? "bg-green-primary text-white"
+                    : "text-white-600 hover:bg-white-100"
                   }
                 `}
               >
@@ -1153,11 +1152,10 @@ function MapPage() {
                   cursor-pointer
                   whitespace-nowrap
 
-                  ${
-                    modoFiltro ===
+                  ${modoFiltro ===
                     "apenas-pontos"
-                      ? "bg-green-primary text-white"
-                      : "text-white-600 hover:bg-white-100"
+                    ? "bg-green-primary text-white"
+                    : "text-white-600 hover:bg-white-100"
                   }
                 `}
               >
@@ -1183,11 +1181,10 @@ function MapPage() {
                   cursor-pointer
                   whitespace-nowrap
 
-                  ${
-                    modoFiltro ===
+                  ${modoFiltro ===
                     "apenas-solicitacoes"
-                      ? "bg-green-primary text-white"
-                      : "text-white-600 hover:bg-white-100"
+                    ? "bg-green-primary text-white"
+                    : "text-white-600 hover:bg-white-100"
                   }
                 `}
               >
@@ -1233,11 +1230,10 @@ function MapPage() {
                   cursor-pointer
                   whitespace-nowrap
 
-                  ${
-                    camada ===
+                  ${camada ===
                     "mapa"
-                      ? "bg-green-primary text-white"
-                      : "text-white-600 hover:bg-white-100"
+                    ? "bg-green-primary text-white"
+                    : "text-white-600 hover:bg-white-100"
                   }
                 `}
               >
@@ -1269,11 +1265,10 @@ function MapPage() {
                   cursor-pointer
                   whitespace-nowrap
 
-                  ${
-                    camada ===
+                  ${camada ===
                     "satelite"
-                      ? "bg-green-primary text-white"
-                      : "text-white-600 hover:bg-white-100"
+                    ? "bg-green-primary text-white"
+                    : "text-white-600 hover:bg-white-100"
                   }
                 `}
               >
@@ -1457,13 +1452,13 @@ function MapPage() {
                 <TileLayer
                   url={
                     camada ===
-                    "mapa"
+                      "mapa"
                       ? "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                       : "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
                   }
                   attribution={
                     camada ===
-                    "mapa"
+                      "mapa"
                       ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                       : '&copy; <a href="https://www.esri.com/">Esri</a>'
                   }
@@ -1529,22 +1524,21 @@ function MapPage() {
                             {ponto
                               .parceiro
                               ?.razaoSocial && (
-                              <p className="mt-1 break-words">
-                                Parceiro:{" "}
-                                {
-                                  ponto
-                                    .parceiro
-                                    .razaoSocial
-                                }
-                              </p>
-                            )}
+                                <p className="mt-1 break-words">
+                                  Parceiro:{" "}
+                                  {
+                                    ponto
+                                      .parceiro
+                                      .razaoSocial
+                                  }
+                                </p>
+                              )}
 
                             <p className="break-words">
-                              {`${ponto.logradouro}, ${ponto.numero} - ${ponto.bairro}, ${ponto.cidade}${
-                                ponto.estado
+                              {`${ponto.logradouro}, ${ponto.numero} - ${ponto.bairro}, ${ponto.cidade}${ponto.estado
                                   ? ` - ${ponto.estado}`
                                   : ""
-                              }`}
+                                }`}
                             </p>
 
                             <p>
@@ -1576,33 +1570,33 @@ function MapPage() {
                               .solicitacoesAtivas
                               .length >
                               0 && (
-                              <div className="mt-2 pt-2 border-t border-white-200">
-                                <p className="text-xs font-bold text-white-600">
-                                  Solicitações
-                                  ativas (
-                                  {
-                                    ponto
-                                      .solicitacoesAtivas
-                                      .length
-                                  }
-                                  )
-                                </p>
-
-                                <ul className="mt-1 space-y-1 max-h-24 overflow-y-auto">
-                                  {ponto.solicitacoesAtivas
-                                    .slice(
-                                      0,
-                                      3,
+                                <div className="mt-2 pt-2 border-t border-white-200">
+                                  <p className="text-xs font-bold text-white-600">
+                                    Solicitações
+                                    ativas (
+                                    {
+                                      ponto
+                                        .solicitacoesAtivas
+                                        .length
+                                    }
                                     )
-                                    .map(
-                                      (
-                                        solicitacao,
-                                      ) => (
-                                        <li
-                                          key={
-                                            solicitacao.id
-                                          }
-                                          className="
+                                  </p>
+
+                                  <ul className="mt-1 space-y-1 max-h-24 overflow-y-auto">
+                                    {ponto.solicitacoesAtivas
+                                      .slice(
+                                        0,
+                                        3,
+                                      )
+                                      .map(
+                                        (
+                                          solicitacao,
+                                        ) => (
+                                          <li
+                                            key={
+                                              solicitacao.id
+                                            }
+                                            className="
                                             text-xs
                                             bg-white-50
                                             p-1
@@ -1613,25 +1607,25 @@ function MapPage() {
                                             items-center
                                             gap-1
                                           "
-                                        >
-                                          <span>
-                                            #
-                                            {
-                                              solicitacao.id
-                                            }
-                                          </span>
+                                          >
+                                            <span>
+                                              #
+                                              {
+                                                solicitacao.id
+                                              }
+                                            </span>
 
-                                          <StatusBadge
-                                            status={
-                                              solicitacao.status
-                                            }
-                                          />
-                                        </li>
-                                      ),
-                                    )}
-                                </ul>
-                              </div>
-                            )}
+                                            <StatusBadge
+                                              status={
+                                                solicitacao.status
+                                              }
+                                            />
+                                          </li>
+                                        ),
+                                      )}
+                                  </ul>
+                                </div>
+                              )}
 
                             {/* HISTÓRICO */}
 
@@ -1641,19 +1635,19 @@ function MapPage() {
                               ponto
                                 .solicitacoesAtivas
                                 .length && (
-                              <div className="mt-2 pt-2 border-t border-white-200">
-                                <p className="text-xs text-white-400">
-                                  {ponto
-                                    .solicitacoes
-                                    .length -
-                                    ponto
-                                      .solicitacoesAtivas
-                                      .length}{" "}
-                                  solicitação(ões)
-                                  concluída(s)
-                                </p>
-                              </div>
-                            )}
+                                <div className="mt-2 pt-2 border-t border-white-200">
+                                  <p className="text-xs text-white-400">
+                                    {ponto
+                                      .solicitacoes
+                                      .length -
+                                      ponto
+                                        .solicitacoesAtivas
+                                        .length}{" "}
+                                    solicitação(ões)
+                                    concluída(s)
+                                  </p>
+                                </div>
+                              )}
 
                             <button
                               type="button"
@@ -1756,7 +1750,7 @@ function MapPage() {
               </h3>
 
               {modoFiltro ===
-              "apenas-solicitacoes" ? (
+                "apenas-solicitacoes" ? (
                 <>
                   <div className="flex items-center gap-1.5 sm:gap-2 mb-1">
                     <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-blue-500 shrink-0" />
@@ -1906,10 +1900,9 @@ function MapPage() {
 
                           min-w-0
 
-                          ${
-                            selecionado
-                              ? "bg-green-50 border border-green-200"
-                              : "hover:bg-white-50 border border-transparent"
+                          ${selecionado
+                            ? "bg-green-50 border border-green-200"
+                            : "hover:bg-white-50 border border-transparent"
                           }
 
                           cursor-pointer
@@ -1941,11 +1934,11 @@ function MapPage() {
                             "
                           >
                             {modoFiltro ===
-                            "apenas-solicitacoes" ? (
+                              "apenas-solicitacoes" ? (
                               ponto
                                 .solicitacoesAtivas
                                 .length >
-                              0 ? (
+                                0 ? (
                                 <StatusBadge
                                   status={
                                     ponto
@@ -1970,14 +1963,13 @@ function MapPage() {
                                     rounded-full
                                     font-medium
 
-                                    ${
-                                      ponto.statusAprovacaoPontoColeta ===
+                                    ${ponto.statusAprovacaoPontoColeta ===
                                       "APROVADO"
-                                        ? "bg-green-100 text-green-700"
-                                        : ponto.statusAprovacaoPontoColeta ===
-                                            "PENDENTE"
-                                          ? "bg-orange-100 text-orange-600"
-                                          : "bg-red-100 text-red-700"
+                                      ? "bg-green-100 text-green-700"
+                                      : ponto.statusAprovacaoPontoColeta ===
+                                        "PENDENTE"
+                                        ? "bg-orange-100 text-orange-600"
+                                        : "bg-red-100 text-red-700"
                                     }
                                   `}
                                 >
@@ -2172,7 +2164,7 @@ function MapPage() {
                   }
                   disabled={
                     selectedPontos.length <
-                      2 ||
+                    2 ||
                     carregandoRota
                   }
                   variant="primary"
@@ -2215,6 +2207,23 @@ function MapPage() {
                   Limpar
                 </Button>
               </div>
+
+              {rota && (
+                <Button
+                  onClick={() =>
+                    setModalRotaAberta(
+                      true,
+                    )
+                  }
+                  variant="outline"
+                  size="sm"
+                  fullWidth
+                  className="mt-2 cursor-pointer"
+                >
+                  <Share2 className="w-4 h-4 shrink-0" />
+                  Resumo e compartilhar
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -2224,299 +2233,14 @@ function MapPage() {
       {/* MODAL RESUMO DA ROTA */}
       {/* ================================================= */}
 
-      {modalRotaAberta &&
-        rota && (
-          <div
-            className="
-              fixed
-              inset-0
-
-              bg-black/50
-              backdrop-blur-xs
-
-              flex
-              items-center
-              justify-center
-
-              z-[2000]
-
-              p-2
-              sm:p-4
-            "
-            onClick={() =>
-              setModalRotaAberta(
-                false,
-              )
-            }
-          >
-            <div
-              className="
-                bg-white
-
-                rounded-xl
-                sm:rounded-2xl
-
-                shadow-2xl
-
-                w-full
-                max-w-lg
-
-                p-4
-                sm:p-6
-
-                relative
-
-                max-h-[95dvh]
-                sm:max-h-[90dvh]
-
-                overflow-y-auto
-              "
-              onClick={(
-                event,
-              ) =>
-                event.stopPropagation()
-              }
-            >
-              {/* FECHAR */}
-
-              <button
-                type="button"
-                aria-label="Fechar modal"
-                onClick={() =>
-                  setModalRotaAberta(
-                    false,
-                  )
-                }
-                className="
-                  absolute
-                  top-3
-                  right-3
-
-                  sm:top-4
-                  sm:right-4
-
-                  text-white-400
-                  hover:text-white-600
-
-                  cursor-pointer
-
-                  p-1
-
-                  z-10
-                "
-              >
-                <X className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-
-              {/* TÍTULO */}
-
-              <h2
-                className="
-                  text-lg
-                  sm:text-xl
-                  md:text-2xl
-
-                  font-bold
-
-                  text-green-700
-
-                  mb-4
-
-                  flex
-                  items-center
-                  gap-2
-
-                  pr-10
-                "
-              >
-                <Navigation className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
-
-                Resumo da Rota
-              </h2>
-
-              {/* ================================================= */}
-              {/* RESUMO */}
-              {/* ================================================= */}
-
-              <div
-                className="
-                  grid
-                  grid-cols-1
-                  sm:grid-cols-2
-
-                  gap-3
-                  sm:gap-4
-
-                  mb-6
-                "
-              >
-                <div className="bg-white-50 rounded-lg p-3 min-w-0">
-                  <span className="text-xs sm:text-sm text-white-500">
-                    Distância
-                    total
-                  </span>
-
-                  <p className="text-lg sm:text-xl font-bold text-white-800 break-words">
-                    {rota.distanciaKm.toFixed(
-                      2,
-                    )}{" "}
-                    km
-                  </p>
-                </div>
-
-                <div className="bg-white-50 rounded-lg p-3 min-w-0">
-                  <span className="text-xs sm:text-sm text-white-500">
-                    Tempo
-                    estimado
-                  </span>
-
-                  <p className="text-lg sm:text-xl font-bold text-white-800 break-words">
-                    {Math.round(
-                      rota.duracaoMin,
-                    )}{" "}
-                    min
-                  </p>
-                </div>
-              </div>
-
-              {/* ================================================= */}
-              {/* ORDEM */}
-              {/* ================================================= */}
-
-              <h3 className="font-semibold text-white-600 mb-2 text-sm sm:text-base">
-                Ordem de
-                passagem (
-                {
-                  rota
-                    .pontosOrdenados
-                    .length
-                }{" "}
-                pontos)
-              </h3>
-
-              <ol
-                className="
-                  space-y-3
-
-                  mb-6
-
-                  max-h-[40vh]
-                  sm:max-h-60
-
-                  overflow-y-auto
-
-                  pr-1
-                "
-              >
-                {rota.pontosOrdenados.map(
-                  (
-                    ponto,
-                    index,
-                  ) => (
-                    <li
-                      key={
-                        ponto.id
-                      }
-                      className="
-                        flex
-                        gap-3
-                        items-start
-
-                        min-w-0
-                      "
-                    >
-                      <span
-                        className="
-                          bg-green-primary
-                          text-white
-
-                          w-6
-                          h-6
-
-                          rounded-full
-
-                          flex
-                          items-center
-                          justify-center
-
-                          text-xs
-                          font-bold
-
-                          shrink-0
-
-                          mt-0.5
-                        "
-                      >
-                        {index +
-                          1}
-                      </span>
-
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium text-sm text-white-800 break-words">
-                          {
-                            ponto.nomePontoColeta
-                          }
-                        </p>
-
-                        <p className="text-xs sm:text-sm text-white-500 break-words">
-                          {`${ponto.logradouro}, ${ponto.numero} - ${ponto.bairro}, ${ponto.cidade}${
-                            ponto.estado
-                              ? ` - ${ponto.estado}`
-                              : ""
-                          }`}
-                        </p>
-                      </div>
-                    </li>
-                  ),
-                )}
-              </ol>
-
-              {/* ================================================= */}
-              {/* BOTÕES DO MODAL */}
-              {/* ================================================= */}
-
-              <div
-                className="
-                  flex
-                  flex-col-reverse
-                  sm:flex-row
-
-                  justify-end
-
-                  gap-2
-                "
-              >
-                <Button
-                  onClick={() =>
-                    setModalRotaAberta(
-                      false,
-                    )
-                  }
-                  variant="secondary"
-                  size="sm"
-                  className="w-full sm:w-auto"
-                >
-                  Fechar
-                </Button>
-
-                <Button
-                  onClick={() => {
-                    limparSelecao();
-
-                    setModalRotaAberta(
-                      false,
-                    );
-                  }}
-                  variant="primary"
-                  size="sm"
-                  className="w-full sm:w-auto"
-                >
-                  Limpar Rota
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
+      {modalRotaAberta && rota && (
+        <RouteSummaryModal
+          rota={rota}
+          onClose={() => setModalRotaAberta(false)}
+          onClearRoute={limparSelecao}
+          onNotify={addToast}
+        />
+      )}
 
       <Footer />
     </div>
