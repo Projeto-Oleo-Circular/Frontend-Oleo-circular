@@ -36,7 +36,8 @@ import AdminPoints from './features/admin/pages/Points'
 import PartnersApproval from './features/admin/pages/PartnersApproval'
 import ProfileAdmin from './features/admin/pages/ProfileAdmin'
 // Caminho corrigido (pasta IndicatorsApproval -> arquivo IndicatorsApproval)
-import IndicatorsApproval from './features/admin/pages/IndicatorsApproval' 
+import IndicatorsApproval from './features/admin/pages/IndicatorsApproval'
+import AdminHistory from './features/admin/pages/History'
 
 function App() {
   return (
@@ -81,6 +82,7 @@ function App() {
       <Route path="/admin/profile-admin" element={<AdminProtectedRoute><ProfileAdmin /></AdminProtectedRoute>} />
       <Route path="/admin/partners-approval" element={<AdminProtectedRoute><PartnersApproval /></AdminProtectedRoute>} />
       <Route path="/admin/indicators" element={<AdminProtectedRoute><IndicatorsApproval /></AdminProtectedRoute>} />
+      <Route path="/admin/history" element={<AdminProtectedRoute><AdminHistory /></AdminProtectedRoute>} />
     </Routes>
   )
 }

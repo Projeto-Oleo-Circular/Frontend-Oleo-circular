@@ -98,6 +98,7 @@ export function PartnersApproval() {
   const [isModalCriarOpen, setIsModalCriarOpen] = useState(false);
   const [parceiroExclusao, setParceiroExclusao] = useState<Parceiro | null>(null);
   const [excluindo, setExcluindo] = useState(false);
+  const [novaSenhaEdicao, setNovaSenhaEdicao] = useState("");
 
   // ----------------------------------------------------------
   // Paginação
@@ -326,18 +327,18 @@ export function PartnersApproval() {
   const handleCriarParceiro = async (dados: NovoParceiroPayload) => {
     setSalvando(true);
     try {
-      await authService.register({
-        tipoPessoa: dados.tipoPessoa,
+      await adminParceiroService.criarParceiro({
+        tipoPessoa: dados.tipoPessoa || null,
         tipoParceiro: dados.tipoParceiro,
-        razaoSocial: dados.razaoSocial,
-        nome: dados.nome,
-        email: dados.email,
-        senha: dados.senha,
-        documento: dados.documento,
-        telefone: dados.telefone,
+        razaoSocial: dados.razaoSocial || null,
+        nome: dados.nome || null,
+        email: dados.email?.trim() || null,
+        senha: dados.senha?.trim() || null,
+        documento: dados.documento?.trim() || null,
+        telefone: dados.telefone || null,
         aceiteMarketing: dados.aceiteMarketing,
-        responsavelLegal: dados.responsavelLegal,
-        responsavelLegalCpf: dados.responsavelLegalCpf,
+        responsavelLegal: dados.responsavelLegal || null,
+        responsavelLegalCpf: dados.responsavelLegalCpf || null,
         cep: dados.cep,
         logradouro: dados.logradouro,
         numero: dados.numero,
@@ -364,6 +365,13 @@ export function PartnersApproval() {
         latitude: dados.latitude,
 
         criadoPorAdmin: true,
+      });
+
+      addToast({
+        type: "success",
+        message: dados.email?.trim()
+          ? "Parceiro cadastrado e aprovado com sucesso!"
+          : "Local cadastrado com sucesso (sem perfil de acesso / notificações por e-mail).",
       });
 
       await Promise.all([carregarParceiros(), carregarContagensParceiros()]);
@@ -449,6 +457,7 @@ export function PartnersApproval() {
   const handleEditarParceiro = () => {
     if (modal.parceiro) {
       setParceiroEditando({ ...modal.parceiro });
+      setNovaSenhaEdicao("");
       setModoEdicao(true);
     }
   };
@@ -456,39 +465,71 @@ export function PartnersApproval() {
   const handleCancelarEdicao = () => {
     setModoEdicao(false);
     setParceiroEditando(null);
+    setNovaSenhaEdicao("");
   };
 
   const handleSalvarEdicao = async () => {
     if (!parceiroEditando) return;
 
-    if (!parceiroEditando.email) {
-      alert("O e-mail é obrigatório.");
+    const emailEditado = parceiroEditando.email?.trim() || null;
+    const senhaEditada = novaSenhaEdicao.trim();
+
+    if (senhaEditada && senhaEditada.length < 6) {
+      addToast({
+        type: "error",
+        message: "A senha deve ter no mínimo 6 caracteres.",
+      });
+      return;
+    }
+
+    if (senhaEditada && !emailEditado) {
+      addToast({
+        type: "error",
+        message: "Informe um e-mail para definir uma senha de acesso.",
+      });
       return;
     }
 
     setSalvando(true);
     try {
-      await adminParceiroService.atualizarParceiro(parceiroEditando.id, {
-        razaoSocial: parceiroEditando.razaoSocial,
-        nome: parceiroEditando.nome,
-        email: parceiroEditando.email,
-        telefone: parceiroEditando.telefone,
-        documento: parceiroEditando.documento,
-        responsavelLegal: parceiroEditando.responsavelLegal,
-      });
+      const atualizado = await adminParceiroService.atualizarParceiro(
+        parceiroEditando.id,
+        {
+          razaoSocial: parceiroEditando.razaoSocial,
+          nome: parceiroEditando.nome,
+          email: emailEditado,
+          telefone: parceiroEditando.telefone,
+          documento: parceiroEditando.documento?.trim() || null,
+          responsavelLegal: parceiroEditando.responsavelLegal,
+          ...(senhaEditada ? { senha: senhaEditada } : {}),
+        }
+      );
 
       await Promise.all([carregarParceiros(), carregarContagensParceiros()]);
 
       setModal((prev) => ({
         ...prev,
-        parceiro: { ...parceiroEditando },
+        parceiro: { ...parceiroEditando, ...atualizado },
       }));
+
+      addToast({
+        type: "success",
+        message:
+          emailEditado && senhaEditada
+            ? "Parceiro atualizado e acesso à área do parceiro habilitado!"
+            : "Dados do parceiro atualizados com sucesso.",
+      });
 
       setModoEdicao(false);
       setParceiroEditando(null);
-    } catch (error) {
+      setNovaSenhaEdicao("");
+    } catch (error: any) {
       console.error("Erro ao atualizar parceiro:", error);
-      alert("Erro ao salvar as alterações. Tente novamente.");
+      const mensagem =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Erro ao salvar as alterações. Tente novamente.";
+      addToast({ type: "error", message: mensagem });
     } finally {
       setSalvando(false);
     }
@@ -647,7 +688,8 @@ export function PartnersApproval() {
                           {nomeExibicao}
                         </p>
                         <span className="text-xs text-white-400">
-                          {parceiro.tipoParceiro} ({parceiro.tipoPessoa})
+                          {parceiro.tipoParceiro}
+                          {parceiro.tipoPessoa ? ` (${parceiro.tipoPessoa})` : ""}
                         </span>
                       </td>
 
@@ -657,7 +699,11 @@ export function PartnersApproval() {
 
                       <td className="p-4">
                         <p className="text-black-primary text-sm font-medium">
-                          {parceiro.email}
+                          {parceiro.email || (
+                            <span className="text-xs font-normal text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                              Sem e-mail (sem perfil)
+                            </span>
+                          )}
                         </p>
                         <p className="text-xs text-white-500 mt-0.5">
                           {parceiro.telefone || "—"}
@@ -882,7 +928,7 @@ export function PartnersApproval() {
 
                       <div>
                         <label className="text-xs text-white-500">
-                          E-mail
+                          E-mail de Acesso (opcional)
                         </label>
                         <input
                           type="email"
@@ -890,9 +936,30 @@ export function PartnersApproval() {
                           onChange={(e) =>
                             handleInputEditChange("email", e.target.value)
                           }
+                          placeholder="nome@exemplo.com"
                           className="w-full border border-white-200 rounded-lg p-2 mt-1 text-sm focus:outline-none focus:border-green-primary"
                         />
                       </div>
+
+                      {Boolean((parceiroEditando.email || "").trim()) && (
+                        <div>
+                          <label className="text-xs text-white-500">
+                            {modal.parceiro?.email
+                              ? "Redefinir Senha de Acesso (opcional)"
+                              : "Definir Senha de Acesso (habilita login na área do parceiro)"}
+                          </label>
+                          <input
+                            type="password"
+                            value={novaSenhaEdicao}
+                            onChange={(e) => setNovaSenhaEdicao(e.target.value)}
+                            placeholder="Mínimo 6 caracteres (deixe vazio para manter)"
+                            className="w-full border border-white-200 rounded-lg p-2 mt-1 text-sm focus:outline-none focus:border-green-primary"
+                          />
+                          <p className="text-[11px] text-white-400 mt-1">
+                            Ao definir e-mail e senha, o parceiro já poderá acessar a área do parceiro. Se informar apenas o e-mail, ele poderá criar a senha em &quot;Esqueci minha senha&quot;.
+                          </p>
+                        </div>
+                      )}
 
                       <div>
                         <label className="text-xs text-white-500">
@@ -988,45 +1055,6 @@ export function PartnersApproval() {
                   )}
                 </div>
 
-                {/* CONTATO - Modo Edição */}
-                {modoEdicao && parceiroEditando && (
-                  <div className="border border-white-100 rounded-lg p-3">
-                    <h3 className="text-xs font-bold text-green-primary uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                      <Phone className="w-3.5 h-3.5" />
-                      Contato
-                    </h3>
-
-                    <div className="space-y-2">
-                      <div>
-                        <label className="text-xs text-white-500">
-                          E-mail
-                        </label>
-                        <input
-                          type="email"
-                          value={parceiroEditando.email || ""}
-                          onChange={(e) =>
-                            handleInputEditChange("email", e.target.value)
-                          }
-                          className="w-full border border-white-200 rounded-lg p-2 mt-1 text-sm focus:outline-none focus:border-green-primary"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs text-white-500">
-                          Telefone
-                        </label>
-                        <input
-                          type="text"
-                          value={parceiroEditando.telefone || ""}
-                          onChange={(e) =>
-                            handleInputEditChange("telefone", e.target.value)
-                          }
-                          className="w-full border border-white-200 rounded-lg p-2 mt-1 text-sm focus:outline-none focus:border-green-primary"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
                 {/* CONTATO - Modo Visualização */}
                 {!modoEdicao && (
                   <div className="border border-white-100 rounded-lg p-3">
@@ -1037,7 +1065,7 @@ export function PartnersApproval() {
 
                     <p className="text-xs text-white-500 flex items-center gap-1">
                       <Mail className="w-3 h-3" />
-                      {modal.parceiro.email}
+                      {modal.parceiro.email || "Não informado (sem perfil de acesso)"}
                     </p>
 
                     <p className="text-xs text-white-500 flex items-center gap-1 mt-1">

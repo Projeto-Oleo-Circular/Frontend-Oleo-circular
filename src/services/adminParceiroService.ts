@@ -4,14 +4,14 @@ export type StatusAprovacao = "PENDENTE" | "APROVADO" | "REJEITADO";
 
 export interface Parceiro {
   id: number;
-  tipoPessoa: string;
+  tipoPessoa?: string | null;
   tipoParceiro: string;
-  razaoSocial: string;
+  razaoSocial?: string | null;
   nome?: string | null;
-  email: string;
-  documento?: string;
-  telefone?: string;
-  responsavelLegal?: string;
+  email?: string | null;
+  documento?: string | null;
+  telefone?: string | null;
+  responsavelLegal?: string | null;
   statusAprovacaoParceiro: StatusAprovacao;
   criadoEm?: string;
 
@@ -47,6 +47,11 @@ export const adminParceiroService = {
     return data;
   },
 
+  async criarParceiro(payload: Record<string, unknown>): Promise<{ mensagem: string }> {
+    const response = await api.post("/admin/parceiros", payload);
+    return response.data;
+  },
+
   async atualizarStatusParceiro(data: {
     id: number | string;
     status: StatusAprovacao;
@@ -57,11 +62,11 @@ export const adminParceiroService = {
   },
   // adminParceiroService.ts - Adicione este método
 
-async atualizarParceiro(id: number, payload: Partial<Parceiro>): Promise<Parceiro> {
+async atualizarParceiro(
+  id: number,
+  payload: Partial<Parceiro> & { senha?: string | null }
+): Promise<Parceiro> {
   const response = await api.put(`/admin/parceiros/${id}`, payload);
-  
-  // Se houver dados retornados, você pode querer atualizar o cache/localStorage se for o parceiro atual
-  // mas como é admin, geralmente não precisa
   return response.data;
 },
 

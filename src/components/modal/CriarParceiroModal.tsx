@@ -22,6 +22,7 @@ import {
   HeartHandshake,
   Users,
   Landmark,
+  AlertTriangle,
 } from "lucide-react";
 
 import Button from "../ui/Button";
@@ -603,19 +604,10 @@ export function CriarParceiroModal({
   // ==========================================================
 
   const validarPasso1 = (): boolean => {
-    if (
-      !novoParceiro.email ||
-      !novoParceiro.senha ||
-      !novoParceiro.documento
-    ) {
-      setErroFormulario("Preencha todos os campos obrigatórios (*).");
-      return false;
-    }
-
-    if (!novoParceiro.tipoPessoa) {
-      setErroFormulario("Selecione o tipo de pessoa.");
-      return false;
-    }
+    const emailTrimmed = (novoParceiro.email || "").trim();
+    const documento = somenteNumeros(novoParceiro.documento);
+    const senhaInformada = novoParceiro.senha || "";
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!novoParceiro.tipoParceiro) {
       setErroFormulario("Selecione o tipo de parceiro.");
@@ -624,42 +616,55 @@ export function CriarParceiroModal({
 
     if (
       novoParceiro.tipoPessoa === "JURIDICA" &&
-      !novoParceiro.razaoSocial
+      !(novoParceiro.razaoSocial || "").trim()
     ) {
       setErroFormulario("Informe a razão social.");
       return false;
     }
 
     if (
-      novoParceiro.tipoPessoa === "FISICA" &&
-      !novoParceiro.nome
+      !(novoParceiro.nome || "").trim() &&
+      !(novoParceiro.razaoSocial || "").trim()
     ) {
-      setErroFormulario("Informe o nome completo.");
+      setErroFormulario("Informe o nome do local ou razão social.");
       return false;
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    // E-mail é opcional; se preenchido, valida formato e exige senha para acesso à área do parceiro
+    if (emailTrimmed) {
+      if (!emailRegex.test(emailTrimmed)) {
+        setErroFormulario("E-mail inválido.");
+        return false;
+      }
 
-    if (!emailRegex.test(novoParceiro.email)) {
-      setErroFormulario("E-mail inválido.");
-      return false;
+      if (senhaInformada.length < 6) {
+        setErroFormulario(
+          "Informe uma senha com pelo menos 6 caracteres para o e-mail de acesso."
+        );
+        return false;
+      }
     }
 
-    if (novoParceiro.senha.length < 6) {
-      setErroFormulario("A senha deve ter pelo menos 6 caracteres.");
-      return false;
-    }
-
-    const documento = somenteNumeros(novoParceiro.documento);
-
-    if (novoParceiro.tipoPessoa === "FISICA" && documento.length !== 11) {
-      setErroFormulario("Informe um CPF com 11 dígitos.");
-      return false;
-    }
-
-    if (novoParceiro.tipoPessoa === "JURIDICA" && documento.length !== 14) {
-      setErroFormulario("Informe um CNPJ com 14 dígitos.");
-      return false;
+    // CPF/CNPJ é opcional; se preenchido, valida quantidade de dígitos
+    if (documento) {
+      if (novoParceiro.tipoPessoa === "FISICA" && documento.length !== 11) {
+        setErroFormulario("Informe um CPF com 11 dígitos.");
+        return false;
+      }
+      if (novoParceiro.tipoPessoa === "JURIDICA" && documento.length !== 14) {
+        setErroFormulario("Informe um CNPJ com 14 dígitos.");
+        return false;
+      }
+      if (
+        !novoParceiro.tipoPessoa &&
+        documento.length !== 11 &&
+        documento.length !== 14
+      ) {
+        setErroFormulario(
+          "Documento inválido. Informe um CPF (11 dígitos) ou CNPJ (14 dígitos)."
+        );
+        return false;
+      }
     }
 
     const categoriasPermitidas = getCategoriasPermitidas();
@@ -680,12 +685,14 @@ export function CriarParceiroModal({
   // ==========================================================
 
   const verificarEmailEDocumento = async (): Promise<boolean> => {
-    const email = novoParceiro.email.trim();
+    const email = (novoParceiro.email || "").trim();
     const documento = somenteNumeros(novoParceiro.documento);
 
-    if (!email || !documento) {
-      setErroFormulario("Informe o e-mail e o documento.");
-      return false;
+    // Se nem e-mail nem CPF/CNPJ foram informados, não precisa consultar disponibilidade
+    if (!email && !documento) {
+      setEmailDisponivel(null);
+      setDocumentoDisponivel(null);
+      return true;
     }
 
     try {
@@ -693,27 +700,34 @@ export function CriarParceiroModal({
       setErroFormulario(null);
 
       const resultado = await authService.verificarDisponibilidade({
-        email,
-        documento,
+        ...(email ? { email } : {}),
+        ...(documento ? { documento } : {}),
       });
 
-      setEmailDisponivel(resultado.emailDisponivel);
-      setDocumentoDisponivel(resultado.documentoDisponivel);
-
-      if (resultado.emailDisponivel === false) {
-        setErroFormulario(
-          "Este e-mail já está cadastrado. Informe outro e-mail."
-        );
-        return false;
+      if (email) {
+        setEmailDisponivel(resultado.emailDisponivel);
+        if (resultado.emailDisponivel === false) {
+          setErroFormulario(
+            "Este e-mail já está cadastrado. Informe outro e-mail."
+          );
+          return false;
+        }
+      } else {
+        setEmailDisponivel(null);
       }
 
-      if (resultado.documentoDisponivel === false) {
-        setErroFormulario(
-          novoParceiro.tipoPessoa === "JURIDICA"
-            ? "Este CNPJ já está cadastrado."
-            : "Este CPF já está cadastrado."
-        );
-        return false;
+      if (documento) {
+        setDocumentoDisponivel(resultado.documentoDisponivel);
+        if (resultado.documentoDisponivel === false) {
+          setErroFormulario(
+            novoParceiro.tipoPessoa === "JURIDICA" || documento.length === 14
+              ? "Este CNPJ já está cadastrado."
+              : "Este CPF já está cadastrado."
+          );
+          return false;
+        }
+      } else {
+        setDocumentoDisponivel(null);
       }
 
       return true;
@@ -1027,11 +1041,14 @@ export function CriarParceiroModal({
     const categoriasPermitidas = getCategoriasPermitidas();
     const tipoSelecionado = novoParceiro.tipoParceiro;
 
+    const semEmail = !(novoParceiro.email || "").trim();
+    const semDocumento = somenteNumeros(novoParceiro.documento).length === 0;
+
     return (
       <div className="space-y-4">
 
         {/* ================================================= */}
-        {/* DADOS DE ACESSO */}
+        {/* DADOS DE ACESSO E IDENTIFICAÇÃO */}
         {/* ================================================= */}
 
         <div className="p-4 bg-white-50/60 rounded-xl border border-white-100 space-y-3">
@@ -1040,15 +1057,19 @@ export function CriarParceiroModal({
             {/* EMAIL */}
             <label className="block">
               <span className="text-xs text-white-600 font-medium mb-1 block">
-                E-mail de Acesso *
+                E-mail de Acesso (opcional)
               </span>
 
               <Input
                 type="email"
                 value={novoParceiro.email}
-                onChange={(e) =>
-                  atualizarCampo("email", e.target.value)
-                }
+                onChange={(e) => {
+                  const val = e.target.value;
+                  atualizarCampo("email", val);
+                  if (!val.trim()) {
+                    atualizarCampo("senha", "");
+                  }
+                }}
                 placeholder="nome@exemplo.com"
                 disabled={loading || verificandoDisponibilidade}
               />
@@ -1066,33 +1087,35 @@ export function CriarParceiroModal({
               )}
             </label>
 
-            {/* SENHA */}
-            <label className="block">
-              <span className="text-xs text-white-600 font-medium mb-1 block">
-                Senha *
-              </span>
+            {/* SENHA — exibida quando há e-mail preenchido */}
+            {!semEmail && (
+              <label className="block">
+                <span className="text-xs text-white-600 font-medium mb-1 block">
+                  Senha de Acesso *
+                </span>
 
-              <Input
-                type="password"
-                value={novoParceiro.senha}
-                onChange={(e) =>
-                  atualizarCampo("senha", e.target.value)
-                }
-                placeholder="Mínimo 6 caracteres"
-                disabled={loading}
-              />
-            </label>
+                <Input
+                  type="password"
+                  value={novoParceiro.senha}
+                  onChange={(e) =>
+                    atualizarCampo("senha", e.target.value)
+                  }
+                  placeholder="Mínimo 6 caracteres"
+                  disabled={loading}
+                />
+              </label>
+            )}
           </div>
 
           {/* ================================================= */}
-          {/* TIPO DE PESSOA + DOCUMENTO */}
+          {/* TIPO DE PESSOA + DOCUMENTO (OPCIONAIS) */}
           {/* ================================================= */}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
 
             <label className="block">
               <span className="text-xs text-white-600 font-medium">
-                Tipo de Pessoa *
+                Tipo de Pessoa (opcional)
               </span>
 
               <select
@@ -1102,7 +1125,6 @@ export function CriarParceiroModal({
                 }
                 className="w-full bg-white border border-white-200 rounded-xl p-2.5 mt-1 text-sm focus:outline-none focus:border-green-primary"
                 disabled={loading}
-                required
               >
                 <option value="">Selecionar</option>
                 <option value="FISICA">Física</option>
@@ -1113,8 +1135,10 @@ export function CriarParceiroModal({
             <label className="block">
               <span className="text-xs text-white-600 font-medium">
                 {novoParceiro.tipoPessoa === "JURIDICA"
-                  ? "CNPJ *"
-                  : "CPF *"}
+                  ? "CNPJ (opcional)"
+                  : novoParceiro.tipoPessoa === "FISICA"
+                    ? "CPF (opcional)"
+                    : "CPF / CNPJ (opcional)"}
               </span>
 
               <input
@@ -1124,7 +1148,10 @@ export function CriarParceiroModal({
                 onChange={(e) => {
                   const valorMascarado = mascaraDocumento(
                     e.target.value,
-                    novoParceiro.tipoPessoa
+                    novoParceiro.tipoPessoa ||
+                      (somenteNumeros(e.target.value).length > 11
+                        ? "JURIDICA"
+                        : "FISICA")
                   );
                   atualizarCampo("documento", valorMascarado);
                 }}
@@ -1134,7 +1161,7 @@ export function CriarParceiroModal({
                     : "000.000.000-00"
                 }
                 maxLength={
-                  novoParceiro.tipoPessoa === "JURIDICA" ? 18 : 14
+                  novoParceiro.tipoPessoa === "FISICA" ? 14 : 18
                 }
                 className={`w-full bg-white border rounded-xl p-2.5 mt-1 text-sm focus:outline-none ${
                   documentoDisponivel === false
@@ -1144,7 +1171,6 @@ export function CriarParceiroModal({
                     : "border-white-200 focus:border-green-primary"
                 }`}
                 disabled={loading || verificandoDisponibilidade}
-                required
               />
 
               {documentoDisponivel === true && (
@@ -1164,6 +1190,31 @@ export function CriarParceiroModal({
               )}
             </label>
           </div>
+
+          {/* ================================================= */}
+          {/* DISCLAIMERS DINÂMICOS (AUSÊNCIA DE E-MAIL / CPF / CNPJ) */}
+          {/* ================================================= */}
+
+          {(semEmail || semDocumento) && (
+            <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div className="text-xs text-amber-900 space-y-1.5 leading-relaxed">
+                <p className="font-semibold">
+                  Aviso sobre dados opcionais não preenchidos:
+                </p>
+                {semDocumento && (
+                  <p>
+                    • <strong>Sem CPF/CNPJ:</strong> a ausência do documento pode afetar a leitura e consistência dos dados, buscas cadastrais e relatórios vinculados a este parceiro.
+                  </p>
+                )}
+                {semEmail && (
+                  <p>
+                    • <strong>Sem e-mail:</strong> o parceiro não poderá fazer login na área do parceiro, recuperar senha ou receber notificações automáticas por e-mail sobre aprovações e coletas. Esses dados podem ser adicionados depois na edição pelo administrador para liberar o acesso.
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* ================================================= */}
           {/* PF/PJ */}
@@ -1210,7 +1261,7 @@ export function CriarParceiroModal({
             <div className="pt-1">
               <label className="block">
                 <span className="text-xs text-white-600 font-medium">
-                  Nome Completo *
+                  Nome do Local / Parceiro *
                 </span>
 
                 <input
@@ -1219,7 +1270,7 @@ export function CriarParceiroModal({
                   onChange={(e) =>
                     atualizarCampo("nome", e.target.value)
                   }
-                  placeholder="Nome completo"
+                  placeholder="Nome do estabelecimento ou responsável"
                   className="w-full bg-white border border-white-200 rounded-xl p-2.5 mt-1 text-sm focus:outline-none focus:border-green-primary"
                   disabled={loading}
                   required

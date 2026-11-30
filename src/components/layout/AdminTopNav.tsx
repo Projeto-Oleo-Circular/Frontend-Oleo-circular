@@ -8,6 +8,7 @@ import {
   NavLink,
   useNavigate,
 } from "react-router-dom";
+import { History } from "lucide-react";
 
 import { useAdminAuth } from "../../hooks/useAdminAuth";
 import { useAdminNotifications } from "../../hooks/useAdminNotifications";
@@ -30,7 +31,8 @@ interface NavChild {
 interface NavItem {
   to?: string;
   label: string;
-  iconSrc: string;
+  iconSrc?: string;
+  useHistoryIcon?: boolean;
   badgeKey?: BadgeKey;
   isDropdown?: boolean;
   children?: NavChild[];
@@ -85,6 +87,12 @@ const NAV_ITEMS: NavItem[] = [
         label: "Parceiros e Organizações",
       },
     ],
+  },
+
+  {
+    to: "/admin/history",
+    label: "Histórico",
+    useHistoryIcon: true,
   },
 ];
 
@@ -803,40 +811,44 @@ function AdminTopNav() {
             inline-flex
           "
         >
-          <span
-            className="
-              w-4
-              h-4
-              bg-current
-              inline-block
-              transition-colors
-            "
-            style={{
-              maskImage:
-                `url(${item.iconSrc})`,
+          {item.useHistoryIcon ? (
+            <History className="w-4 h-4 shrink-0" />
+          ) : (
+            <span
+              className="
+                w-4
+                h-4
+                bg-current
+                inline-block
+                transition-colors
+              "
+              style={{
+                maskImage:
+                  `url(${item.iconSrc})`,
 
-              maskRepeat:
-                "no-repeat",
+                maskRepeat:
+                  "no-repeat",
 
-              maskPosition:
-                "center",
+                maskPosition:
+                  "center",
 
-              maskSize:
-                "contain",
+                maskSize:
+                  "contain",
 
-              WebkitMaskImage:
-                `url(${item.iconSrc})`,
+                WebkitMaskImage:
+                  `url(${item.iconSrc})`,
 
-              WebkitMaskRepeat:
-                "no-repeat",
+                WebkitMaskRepeat:
+                  "no-repeat",
 
-              WebkitMaskPosition:
-                "center",
+                WebkitMaskPosition:
+                  "center",
 
-              WebkitMaskSize:
-                "contain",
-            }}
-          />
+                WebkitMaskSize:
+                  "contain",
+              }}
+            />
+          )}
 
           {item.badgeKey && (
             <NavBadge
